@@ -1,0 +1,6 @@
+{
+  "name": "33 DEEP",
+  "description": "2–8 kişinin tek telefonu elden ele geçirerek oynadığı 33 soruluk sohbet oyunu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

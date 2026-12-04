@@ -1,0 +1,16 @@
+export const SOFT_CHERRY = {
+  cream: '#FFF8F4',
+  creamCard: '#FFFDFB',
+  creamOuter: '#F5EBE5',
+  cherry: '#B52D50',
+  cherryHover: '#9B2342',
+  cherryPressed: '#861D38',
+  powder: '#F4CED7',
+  powderSoft: '#FBE9EE',
+  ink: '#30242A',
+  inkMuted: '#6C5862',
+  hairline: '#ECDCD6',
+  cardShadow: '0 12px 30px -14px rgba(48, 36, 42, 0.14), 0 2px 8px -2px rgba(48, 36, 42, 0.06)',
+  deckBackShadow: '0 14px 28px -14px rgba(181, 45, 80, 0.34)',
+  deckFrontShadow: '0 16px 32px -16px rgba(48, 36, 42, 0.18), 0 2px 6px -1px rgba(48, 36, 42, 0.05)',
+} as const;
