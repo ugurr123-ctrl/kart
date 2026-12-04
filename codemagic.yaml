@@ -16,8 +16,36 @@ workflows:
       - name: Compile for iOS simulator without signing
         script: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - name: Capture App Store screenshots
+        script: |
+          set -euo pipefail
+          mkdir -p build/store-screenshots
+          capture() {
+            local device_pattern="$1" image_name="$2" simulator_id
+            simulator_id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime, entries in reversed(list(devices.items())):
+              if ".iOS-" in runtime:
+                  for device in entries:
+                      if re.fullmatch(sys.argv[1], device["name"]):
+                          print(device["udid"])
+                          sys.exit(0)
+          sys.exit("Required simulator unavailable: " + sys.argv[1])
+          ' "$device_pattern")
+            xcrun simctl bootstatus "$simulator_id" -b
+            xcrun simctl status_bar "$simulator_id" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+            xcrun simctl install "$simulator_id" build/ios/Build/Products/Debug-iphonesimulator/App.app
+            xcrun simctl launch "$simulator_id" com.thirtythreedeep.app -AppleLanguages '(en-US)' -AppleLocale en_US
+            sleep 5
+            xcrun simctl io "$simulator_id" screenshot "build/store-screenshots/$image_name.png"
+            xcrun simctl shutdown "$simulator_id"
+          }
+          capture 'iPhone (15 Pro|16 Pro|17 Pro|17|18 Pro)' 33DEEP-iPhone
+          capture 'iPad Pro 13-inch.*' 33DEEP-iPad
     artifacts:
       - build/ios/Build/Products/Debug-iphonesimulator/*.app
+      - build/store-screenshots/*.png
   ios-testflight:
     name: 33 DEEP TestFlight signed build
     instance_type: mac_mini_m2
