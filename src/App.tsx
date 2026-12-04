@@ -415,8 +415,17 @@ function makeShareImage(question:string, language:Language):HTMLCanvasElement {
   const pill=(x:number,y:number,w:number,h:number,r:number,color:string)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
   ctx.fillStyle='#FFF8F4';ctx.fillRect(0,0,c.width,c.height);
   pill(70,260,940,1380,90,'#F4CED7');pill(105,300,870,1300,70,'#FFFCFA');
-  ctx.fillStyle='#B52D50';ctx.textAlign='center';ctx.font='800 62px system-ui, sans-serif';ctx.fillText('33 DEEP.',540,485);
-  ctx.font='700 34px system-ui, sans-serif';ctx.fillText(language==='tr'?'BİR SOHBET KARTI':'A CONVERSATION CARD',540,588);
+  pill(488,364,104,104,30,'#B52D50');
+  ctx.strokeStyle='#F4CED7';ctx.lineWidth=6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(545,386);ctx.quadraticCurveTo(532,402,526,422);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(545,386);ctx.quadraticCurveTo(556,404,559,426);ctx.stroke();
+  ctx.fillStyle='#F4CED7';ctx.beginPath();ctx.moveTo(545,386);ctx.quadraticCurveTo(558,381,568,390);ctx.quadraticCurveTo(556,396,545,386);ctx.fill();
+  ctx.fillStyle='#FFF8F4';ctx.beginPath();ctx.arc(522,435,16,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(558,440,15,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#F4CED7';ctx.beginPath();ctx.arc(517,430,3.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(553,435,3.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#B52D50';ctx.textAlign='center';ctx.font='800 58px system-ui, sans-serif';ctx.fillText('33 DEEP.',540,540);
+  ctx.font='700 32px system-ui, sans-serif';ctx.fillText(language==='tr'?'BİR SOHBET KARTI':'A CONVERSATION CARD',540,618);
   let size=74;let lines:string[]=[];
   for(;size>=34;size-=4){
     ctx.font='700 '+size+'px system-ui, sans-serif';lines=[];let line='';

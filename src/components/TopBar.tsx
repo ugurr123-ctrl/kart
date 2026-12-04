@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import type { Language } from '../data/cards';
+import { BrandLogo } from './BrandLogo';
 
 interface LanguageToggleProps {
   language: Language;
@@ -75,10 +76,10 @@ export function TopBar({
           <button
             type="button"
             onClick={onBrandClick}
-            className="inline-flex h-11 items-center whitespace-nowrap text-left text-[19px] font-extrabold tracking-[-0.03em] text-ink transition-opacity duration-150 hover:opacity-80"
+            aria-label="33 DEEP."
+            className="inline-flex h-11 items-center whitespace-nowrap text-left transition-opacity duration-150 hover:opacity-85 active:scale-[0.98]"
           >
-            <span>33 DEEP</span>
-            <span className="text-cherry">.</span>
+            <BrandLogo />
           </button>
         )}
       </div>
