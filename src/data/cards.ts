@@ -565,10 +565,6 @@ export const DECKS: Record<DeckId, Deck> = {
   'ask-girlfriend': {id:'ask-girlfriend',title:{tr:'Kız Arkadaşına Sor',en:'Ask Your Girlfriend'},description:{tr:'Küçük sürprizlerden başlayıp birbirinizi nasıl duyduğunuzu keşfedin.',en:'Start with little surprises, then explore what helps you feel heard.'},tint:'#F2DAD5',cards:GIRLFRIEND,couple:true},
 };
 export const DECK_IDS = [CLASSIC_DECK_ID,'first-impressions','among-friends','after-hours','what-if','ask-boyfriend','ask-girlfriend'] as const;
-export const SAMPLE_SIZE = 6;
-// Temporary QA setting for this private AI Studio preview. Disable before any release.
-export const PREMIUM_PLAYTEST_UNLOCK: boolean = true;
-export const isPremiumDeck = (id: DeckId) => id === 'among-friends' || id === 'after-hours' || id === 'what-if' || !!DECKS[id].couple;
 const ALL_CARDS = DECK_IDS.flatMap(id=>DECKS[id].cards);
 export function isDeckId(value: unknown): value is DeckId { return typeof value === 'string' && DECK_IDS.some(id=>id===value); }
 export function deckForCard(id: string): Deck | undefined { return DECK_IDS.map(key=>DECKS[key]).find(deck=>deck.cards.some(card=>card.id===id)); }

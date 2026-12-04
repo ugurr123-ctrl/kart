@@ -59,6 +59,7 @@ export function HomeScreen({
         </button>
 
       </section>
+      <a href="/privacy.html" className="mt-2 text-center text-[11px] text-ink-muted underline">Gizlilik / Privacy</a>
     </main>
   );
 }

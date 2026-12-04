@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BottomNav, type MainTab } from './components/BottomNav';
 import { TopBar } from './components/TopBar';
-import { CLASSIC_CARDS, CLASSIC_DECK_ID, DECK_IDS, DECKS, FOLLOW_UPS, SAMPLE_SIZE, PREMIUM_PLAYTEST_UNLOCK, isPremiumDeck, getCardById, type QuestionCard, type DeckId, type Language } from './data/cards';
+import { CLASSIC_CARDS, CLASSIC_DECK_ID, DECK_IDS, DECKS, FOLLOW_UPS, getCardById, type QuestionCard, type DeckId, type Language } from './data/cards';
 import {
   createNewSession,
   formatCardCounter,
@@ -29,7 +29,7 @@ import { PlayScreen } from './screens/PlayScreen';
 import { SavedScreen } from './screens/SavedScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
 
-type Screen = MainTab | 'deck-detail' | 'play' | 'summary' | 'premium' | 'choose-route' | ExtraScreen;
+type Screen = MainTab | 'deck-detail' | 'play' | 'summary' | 'choose-route' | ExtraScreen;
 
 type FollowChoice = {id:string; due:number; done:boolean};
 const QUICK_CARDS = [2,4,8,12,15,29,33].map(number=>CLASSIC_CARDS[number-1]);
@@ -58,8 +58,7 @@ export default function App() {
   }));
   const [sampleSession, setSample] = useState<GameSession | null>(null);
   const [quick, setQuick] = useState(false);
-  const demo = isPremiumDeck(deckId) && !PREMIUM_PLAYTEST_UNLOCK;
-  const session = (demo || quick) ? sampleSession : sessions[deckId];
+  const session = quick ? sampleSession : sessions[deckId];
   const [continuation, setContinuation] = useState<FollowChoice | null>(loadFollow);
   const followDialog = useRef<HTMLDialogElement>(null);
   const shareDialog = useRef<HTMLDialogElement>(null);
@@ -79,7 +78,7 @@ export default function App() {
     try { return !window.localStorage.getItem('33deep.playIntro.v1'); } catch { return true; }
   });
   const setSession = (next: GameSession | null | ((prev: GameSession | null) => GameSession | null)) => {
-    if (demo || quick) { setSample(next); return; }
+    if (quick) { setSample(next); return; }
     setSessions(prev => ({...prev, [deckId]: typeof next === 'function' ? next(prev[deckId]) : next}));
   };
   const [screen, setScreen] = useState<Screen>('home');
@@ -109,12 +108,12 @@ export default function App() {
     for (const id of DECK_IDS) saveGameSession(sessions[id], id);
   }, [sessions]);
   useEffect(() => { saveRecentDeck(recentDeck); }, [recentDeck]);
-  const homeResumeId = [recentDeck, ...DECK_IDS].find(id => (PREMIUM_PLAYTEST_UNLOCK || !isPremiumDeck(id)) && hasResumableProgress(sessions[id]));
+  const homeResumeId = [recentDeck, ...DECK_IDS].find(id => hasResumableProgress(sessions[id]));
   const homeResume = homeResumeId ? sessions[homeResumeId] : null;
   const deckCopy = { ...t, detail: {...t.detail, deckName: deck.title[language]}, summary: {...t.summary, kicker: deck.title[language] + ' · 33/33'} };
 
   const fullSession = sessions[deckId];
-  const resumableCounter = !demo && hasResumableProgress(fullSession)
+  const resumableCounter = hasResumableProgress(fullSession)
     ? formatCardCounter(fullSession.currentIndex)
     : null;
 
@@ -140,14 +139,14 @@ export default function App() {
   };
   const handleStartNewGame = () => {
     setCardDirection(1);
-    if (!demo) setRecentDeck(deckId);
+    setRecentDeck(deckId);
     if (deckId === CLASSIC_DECK_ID) setContinuation(null);
     setSession(createNewSession(deckId));
     setScreen('play');
   };
 
   const handleRequestNewGame = () => {
-    if (demo || !hasResumableProgress(session)) {
+    if (!hasResumableProgress(session)) {
       handleStartNewGame();
       return;
     }
@@ -201,7 +200,6 @@ export default function App() {
       return;
     }
     if (deckId===CLASSIC_DECK_ID && !continuation?.done && continuation?.id===deck.cards[active.currentIndex]?.id && decision==='skipped') setContinuation(null);
-    if (demo && active.currentIndex===SAMPLE_SIZE-1) { setScreen('premium'); return; }
     const next = recordDecisionAndAdvance(active, decision);
     setSession(next);
     if (next.isComplete) {
@@ -219,7 +217,7 @@ export default function App() {
 
   const handleExitPlay = () => {
     if(quick){handleOpenFullAfterQuick();return;}
-    setScreen(demo?'deck-detail':'home');
+    setScreen('home');
   };
 
   const handleBackHomeFromSummary = () => {
@@ -279,7 +277,7 @@ export default function App() {
             currentIndex={activeSession.currentIndex}
             direction={cardDirection}
             showIntro={showIntro}
-            total={quick?QUICK_CARDS.length:demo?SAMPLE_SIZE:33}
+            total={quick?QUICK_CARDS.length:33}
             canFollow={!quick && deckId===CLASSIC_DECK_ID && !!FOLLOW_UPS[activeCard.id] && !continuation}
             followPending={!quick && continuation?.id===activeCard.id && !continuation.done}
             onFollow={() => setContinuation({id:activeCard.id,due:activeSession.currentIndex+4,done:false})}
@@ -294,11 +292,6 @@ export default function App() {
             onSkip={() => handleDecision('skipped')}
             onNext={() => handleDecision('talked')}
           />
-        ) : screen === 'premium' ? (
-          <>
-            <TopBar language={language} onChangeLanguage={setLanguage} backButton={{label:t.detail.backLabel,onClick:()=>setScreen('explore')}} />
-            <PremiumPreview language={language} onBack={()=>setScreen('explore')} />
-          </>
         ) : screen === 'summary' ? (
           <SummaryScreen
             counts={getRoundCounts(activeSession.decisions, deckId)}
@@ -322,7 +315,6 @@ export default function App() {
               t={deckCopy}
               deck={deck}
               language={language}
-              premium={demo}
               onStartQuick={deckId===CLASSIC_DECK_ID?handleStartQuick:undefined}
               resumableCounter={resumableCounter}
               onStartNewGame={handleRequestNewGame}
@@ -417,20 +409,6 @@ export default function App() {
   );
 }
 
-function PremiumPreview({language,onBack}:{language:Language;onBack:()=>void}) {
-  const tr=language==='tr';
-  return <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-6 py-5 text-ink">
-    <p className="text-xs font-bold tracking-wide text-cherry">33 DEEP PREMIUM</p>
-    <h1 className="mt-2 text-[26px] font-extrabold leading-tight">{tr?'Tadım bitti. Sohbet bitmedi.':'The preview is over. Keep talking.'}</h1>
-    <p className="mt-2 text-sm leading-relaxed text-ink-muted">{tr?'Arkadaş Arası, Gece Sohbeti ve diğer Premium destelerin tam sürümü. Reklamsız oyun.':'Full access to Among Friends, After Hours, and other Premium decks. No ads.'}</p>
-    <div className="mt-4 space-y-2">
-      <div className="rounded-2xl border border-hairline bg-cream-card p-3"><p className="font-extrabold">{tr?'29 TL / ay':'TRY 29 / month'}</p><p className="text-xs text-ink-muted">{tr?'Aylık tahsil edilir.':'Billed monthly.'}</p></div>
-      <div className="rounded-2xl border border-powder bg-powder-soft p-3"><p className="font-extrabold">{tr?'199 TL / yıl':'TRY 199 / year'}</p><p className="text-xs text-ink-muted">{tr?'Yıllık tahsil edilir · Aylık plana göre %43 daha uygun':'Billed yearly · 43% less than paying monthly for 12 months'}</p></div>
-    </div>
-    <p className="mt-4 text-xs leading-relaxed text-ink-muted">{tr?'Türkiye için hedef fiyatlar. Bu önizlemede satın alma kapalı ve ücret alınmaz.':'Target prices for Türkiye. Purchases are disabled in this preview and there is no charge.'}</p>
-    <button type="button" onClick={onBack} className="mt-4 min-h-11 w-full rounded-xl bg-cherry px-3 text-sm font-bold text-white">{tr?'Destelere dön':'Back to decks'}</button>
-  </main>;
-}
 function makeShareImage(question:string, language:Language):HTMLCanvasElement {
   const c=document.createElement('canvas');c.width=1080;c.height=1920;
   const ctx=c.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');

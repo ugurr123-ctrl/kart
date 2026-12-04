@@ -1,5 +1,5 @@
-import { ChevronRight, Crown, GitFork, Heart, MessagesSquare, Moon, Sparkles } from 'lucide-react';
-import { CLASSIC_DECK_ID, DECK_IDS, DECKS, PREMIUM_PLAYTEST_UNLOCK, isPremiumDeck, type DeckId, type Deck, type Language } from '../data/cards';
+import { ChevronRight, GitFork, Heart, MessagesSquare, Moon, Sparkles } from 'lucide-react';
+import { CLASSIC_DECK_ID, DECK_IDS, DECKS, type DeckId, type Deck, type Language } from '../data/cards';
 import { DeckCover } from '../components/DeckCover';
 import type { TranslationBundle } from '../i18n/translations';
 import { SOFT_CHERRY } from '../theme/colors';
@@ -13,9 +13,6 @@ interface ExploreScreenProps {
   onOpenTable: () => void;
 }
 
-export function PremiumBadge(){
-  return <span data-testid="premium-badge" className="inline-flex items-center gap-1 rounded-full bg-[#762740] px-2.5 py-1 text-[11px] font-extrabold leading-none text-white"><Crown aria-hidden="true" className="h-3.5 w-3.5 fill-[#F6D88B] text-[#F6D88B]" strokeWidth={1.8} />Premium</span>;
-}
 export function PastelCover({deck, large=false}:{deck: Deck; large?:boolean}) {
   const Icon = deck.id === 'first-impressions' ? MessagesSquare : deck.id === 'after-hours' ? Moon : deck.id === 'what-if' ? GitFork : deck.couple ? Heart : Sparkles;
   return <div aria-hidden="true" className={'relative mx-auto grid place-items-center ' + (large ? 'h-[128px] w-[106px]' : 'h-[69px] w-[58px]')}>
@@ -34,7 +31,6 @@ export function ExploreScreen({ t, language, onOpenDeck, onOpenRoute, onOpenGues
         <p className="mt-1 text-[13px] font-medium text-ink-muted">
           {t.explore.subtitle}
         </p>
-        {PREMIUM_PLAYTEST_UNLOCK && <p className="mt-2 text-xs font-semibold text-cherry">{language==='tr'?'Test modu: Premium desteler açık.':'Test mode: Premium decks are unlocked.'}</p>}
       </header>
       <button type="button" onClick={onOpenRoute} className="mb-3 flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-[20px] border border-hairline bg-powder-soft p-3 text-left text-ink hover:border-powder">
         <span><span className="block text-sm font-extrabold">{language==='tr'?'Sohbeti Sen Seç':'Choose the Conversation'}</span><span className="mt-0.5 block text-xs text-ink-muted">{language==='tr'?'2 hikâye · Ücretsiz':'2 stories · Free'}</span></span>
@@ -82,8 +78,7 @@ export function ExploreScreen({ t, language, onOpenDeck, onOpenRoute, onOpenGues
           return <button type="button" key={id} onClick={()=>onOpenDeck(id)} className="min-w-0 rounded-[20px] border border-hairline bg-cream-card px-2 py-2.5 text-center text-ink hover:border-powder">
             <PastelCover deck={deck}/>
             <span className="mt-1 block text-[13px] font-bold leading-tight">{deck.title[language]}</span>
-            {isPremiumDeck(id) && <span className="mt-1.5 block"><PremiumBadge /></span>}
-            <span className="mt-1 block text-[10px] font-medium text-ink-muted">{isPremiumDeck(id) && !PREMIUM_PLAYTEST_UNLOCK ? (language==='tr'?'6 kart ücretsiz tadım':'6-card free preview') : (language==='tr'?'33 soru · '+(deck.couple?'2 kişi':'2–8 kişi'):'33 questions · '+(deck.couple?'2 players':'2–8 players'))}</span>
+            <span className="mt-1 block text-[10px] font-medium text-ink-muted">{(language==='tr'?'33 soru · '+(deck.couple?'2 kişi':'2–8 kişi'):'33 questions · '+(deck.couple?'2 players':'2–8 players'))}</span>
           </button>;
         })}
       </div>
