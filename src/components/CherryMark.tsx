@@ -7,7 +7,7 @@ interface CherryMarkProps {
 }
 
 /**
- * Minimal geometric twin-cherry emblem in flat editorial vector lines.
+ * Bespoke sculpted twin-cherry brand emblem in flat Soft Cherry editorial geometry.
  */
 export function CherryMark({
   className = '',
@@ -16,42 +16,49 @@ export function CherryMark({
 }: CherryMarkProps) {
   const berryColor = variant === 'inverted' ? SOFT_CHERRY.cream : SOFT_CHERRY.cherry;
   const stemColor = variant === 'inverted' ? SOFT_CHERRY.powder : SOFT_CHERRY.ink;
-  const glintColor = variant === 'inverted' ? SOFT_CHERRY.powder : SOFT_CHERRY.powder;
+  const leafColor = variant === 'inverted' ? SOFT_CHERRY.powder : SOFT_CHERRY.ink;
+  const glintColor = SOFT_CHERRY.powder;
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 28 28"
+      viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      {/* Curved stems meeting at top */}
+      {/* Arching twin stems converging at a crisp apex */}
       <path
-        d="M15.2 4.5C12.8 7.5 10.6 11.4 9.6 15.6"
+        d="M17.4 5.2C14.3 8.4 11.9 12.8 10.8 17.6"
         stroke={stemColor}
-        strokeWidth="1.65"
+        strokeWidth="1.85"
         strokeLinecap="round"
       />
       <path
-        d="M15.2 4.5C17.2 8 18.8 11.6 19.3 16.4"
+        d="M17.4 5.2C19.8 9.1 21.6 13.5 22.1 18.9"
         stroke={stemColor}
-        strokeWidth="1.65"
+        strokeWidth="1.85"
         strokeLinecap="round"
       />
-      {/* Tiny stylized leaf */}
+      {/* Pointed botanical leaf */}
       <path
-        d="M15.2 4.5C17.6 3.7 20.1 4.2 21.5 5.8C19.2 6.8 16.8 6.3 15.2 4.5Z"
-        fill={stemColor}
+        d="M17.4 5.2C20.3 3.9 23.4 4.5 25.4 6.7C22.6 8.2 19.5 7.6 17.4 5.2Z"
+        fill={leafColor}
       />
-      {/* Left cherry */}
-      <circle cx="9.2" cy="18.6" r="5.1" fill={berryColor} />
-      <circle cx="7.7" cy="17.1" r="1.15" fill={glintColor} />
-      {/* Right cherry */}
-      <circle cx="19.1" cy="20.1" r="4.8" fill={berryColor} />
-      <circle cx="17.7" cy="18.7" r="1.05" fill={glintColor} />
+      {/* Left sculpted cherry */}
+      <path
+        d="M10.7 16.4C9.6 16.4 8.9 16.9 8.3 17.5C7.7 16.9 6.9 16.6 6 16.8C3.9 17.2 3 19.5 3.5 22C4.1 24.6 6.5 26.4 9.3 26.3C12.1 26.2 14.6 24.2 14.9 21.4C15.1 18.7 13.2 16.4 10.7 16.4Z"
+        fill={berryColor}
+      />
+      <circle cx="7" cy="20.2" r="1.2" fill={glintColor} />
+      {/* Right sculpted cherry */}
+      <path
+        d="M22.7 17.9C21.7 17.9 20.9 18.3 20.4 18.9C19.8 18.4 19.1 18.1 18.2 18.3C16.2 18.7 15.4 20.9 15.9 23.2C16.5 25.6 18.7 27.3 21.3 27.2C24 27.1 26.2 25.2 26.5 22.6C26.7 20.1 25 18 22.7 17.9Z"
+        fill={berryColor}
+      />
+      <circle cx="19.1" cy="21.6" r="1.1" fill={glintColor} />
     </svg>
   );
 }
