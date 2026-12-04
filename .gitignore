@@ -6,3 +6,11 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Private signing files
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+
