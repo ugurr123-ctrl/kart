@@ -3,6 +3,16 @@ import { deckForCard, getCardById, type Language } from '../data/cards';
 import type { TranslationBundle } from '../i18n/translations';
 import { SOFT_CHERRY } from '../theme/colors';
 
+const russianCardForms: Record<Intl.LDMLPluralRule, string> = {
+  zero: 'карточек',
+  one: 'карточка',
+  two: 'карточки',
+  few: 'карточки',
+  many: 'карточек',
+  other: 'карточки',
+};
+const russianCardCount = new Intl.PluralRules('ru');
+
 interface SavedScreenProps {
   savedCardIds: readonly string[];
   language: Language;
@@ -22,8 +32,9 @@ export function SavedScreen({
     .map((id) => getCardById(id))
     .filter((card): card is NonNullable<typeof card> => Boolean(card));
 
-  const countLabel =
-    savedCards.length === 1
+  const countLabel = language === 'ru'
+    ? `${savedCards.length} ${russianCardForms[russianCardCount.select(savedCards.length)]}`
+    : savedCards.length === 1
       ? t.saved.cardCountSingle
       : `${savedCards.length} ${t.saved.cardCountPlural}`;
 

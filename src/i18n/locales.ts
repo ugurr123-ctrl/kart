@@ -5,6 +5,7 @@ export const LANGUAGES = [
   { code: 'en', name: 'English' },
   { code: 'es', name: 'Español' },
   { code: 'de', name: 'Deutsch' },
+  { code: 'ru', name: 'Русский' },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]['code'];
@@ -23,7 +24,7 @@ export function translate(language: Language, tr: string, en: string): string {
 }
 
 export function localizedText(tr: string, en: string): Record<Language, string> {
-  return { tr, en, es: translate('es', tr, en), de: translate('de', tr, en) };
+  return { tr, en, es: translate('es', tr, en), de: translate('de', tr, en), ru: translate('ru', tr, en) };
 }
 
 export function translateBundle<T extends object>(bundle: T, language: AdditionalLanguage): T {

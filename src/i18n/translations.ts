@@ -235,4 +235,5 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
   ...BASE_TRANSLATIONS,
   es: translateBundle(BASE_TRANSLATIONS.en, 'es'),
   de: translateBundle(BASE_TRANSLATIONS.en, 'de'),
+  ru: translateBundle(BASE_TRANSLATIONS.en, 'ru'),
 };
