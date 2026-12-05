@@ -1,3 +1,4 @@
+import { translate } from '../i18n/locales';
 import { ChevronRight, GitFork, Heart, MessagesSquare, Moon, Sparkles } from 'lucide-react';
 import { CLASSIC_DECK_ID, DECK_IDS, DECKS, type DeckId, type Deck, type Language } from '../data/cards';
 import { DeckCover } from '../components/DeckCover';
@@ -33,13 +34,13 @@ export function ExploreScreen({ t, language, onOpenDeck, onOpenRoute, onOpenGues
         </p>
       </header>
       <button type="button" onClick={onOpenRoute} className="mb-3 flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-[20px] border border-hairline bg-powder-soft p-3 text-left text-ink hover:border-powder">
-        <span><span className="block text-sm font-extrabold">{language==='tr'?'Sohbeti Sen Seç':'Choose the Conversation'}</span><span className="mt-0.5 block text-xs text-ink-muted">{language==='tr'?'2 hikâye · Ücretsiz':'2 stories · Free'}</span></span>
+        <span><span className="block text-sm font-extrabold">{translate(language, 'Sohbeti Sen Seç', 'Choose the Conversation')}</span><span className="mt-0.5 block text-xs text-ink-muted">{translate(language, '2 hikâye · Ücretsiz', '2 stories · Free')}</span></span>
         <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-cherry" />
       </button>
 
       <div className="mb-3 grid shrink-0 grid-cols-2 gap-2.5">
-        <button type="button" onClick={onOpenGuess} className="min-h-11 rounded-[18px] border border-hairline bg-cream-card px-3 py-2 text-left text-ink"><span className="block text-[13px] font-extrabold">{language==='tr'?'Beni Nasıl Tanıyorsun?':'How Do You See Me?'}</span><span className="mt-1 block text-[11px] text-ink-muted">{language==='tr'?'7 tahmin kartı':'7 guessing cards'}</span></button>
-        <button type="button" onClick={onOpenTable} className="min-h-11 rounded-[18px] border border-hairline bg-cream-card px-3 py-2 text-left text-ink"><span className="block text-[13px] font-extrabold">{language==='tr'?'Bu Masaya Uygun':'For This Table'}</span><span className="mt-1 block text-[11px] text-ink-muted">{language==='tr'?'Kişi sayısını ve derinliği seç':'Choose players and depth'}</span></button>
+        <button type="button" onClick={onOpenGuess} className="min-h-11 rounded-[18px] border border-hairline bg-cream-card px-3 py-2 text-left text-ink"><span className="block text-[13px] font-extrabold">{translate(language, 'Beni Nasıl Tanıyorsun?', 'How Do You See Me?')}</span><span className="mt-1 block text-[11px] text-ink-muted">{translate(language, '7 tahmin kartı', '7 guessing cards')}</span></button>
+        <button type="button" onClick={onOpenTable} className="min-h-11 rounded-[18px] border border-hairline bg-cream-card px-3 py-2 text-left text-ink"><span className="block text-[13px] font-extrabold">{translate(language, 'Bu Masaya Uygun', 'For This Table')}</span><span className="mt-1 block text-[11px] text-ink-muted">{translate(language, 'Kişi sayısını ve derinliği seç', 'Choose players and depth')}</span></button>
       </div>
       <section aria-label={t.explore.deckName} className="shrink-0">
         <button
@@ -78,7 +79,7 @@ export function ExploreScreen({ t, language, onOpenDeck, onOpenRoute, onOpenGues
           return <button type="button" key={id} onClick={()=>onOpenDeck(id)} className="min-w-0 rounded-[20px] border border-hairline bg-cream-card px-2 py-2.5 text-center text-ink hover:border-powder">
             <PastelCover deck={deck}/>
             <span className="mt-1 block text-[13px] font-bold leading-tight">{deck.title[language]}</span>
-            <span className="mt-1 block text-[10px] font-medium text-ink-muted">{(language==='tr'?'33 soru · '+(deck.couple?'2 kişi':'2–8 kişi'):'33 questions · '+(deck.couple?'2 players':'2–8 players'))}</span>
+            <span className="mt-1 block text-[10px] font-medium text-ink-muted">{((translate(language, '33 soru · ', '33 questions · ') + (deck.couple ? translate(language, '2 kişi', '2 players') : translate(language, '2–8 kişi', '2–8 players'))))}</span>
           </button>;
         })}
       </div>

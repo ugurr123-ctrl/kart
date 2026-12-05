@@ -1,4 +1,5 @@
 import type { Language, TierId } from '../data/cards';
+import { translateBundle } from './locales';
 
 export interface TranslationBundle {
   brand: string;
@@ -71,7 +72,7 @@ export interface TranslationBundle {
   };
 }
 
-export const TRANSLATIONS: Record<Language, TranslationBundle> = {
+const BASE_TRANSLATIONS: Record<'tr' | 'en', TranslationBundle> = {
   tr: {
     brand: '33 DEEP.',
     nav: {
@@ -228,4 +229,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       label: '33 QUESTIONS',
     },
   },
+};
+
+export const TRANSLATIONS: Record<Language, TranslationBundle> = {
+  ...BASE_TRANSLATIONS,
+  es: translateBundle(BASE_TRANSLATIONS.en, 'es'),
+  de: translateBundle(BASE_TRANSLATIONS.en, 'de'),
 };

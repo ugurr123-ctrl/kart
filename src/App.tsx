@@ -1,3 +1,4 @@
+import { translate, localizedText } from './i18n/locales';
 import { useEffect, useRef, useState } from 'react';
 import { BottomNav, type MainTab } from './components/BottomNav';
 import { TopBar } from './components/TopBar';
@@ -82,9 +83,7 @@ export default function App() {
   const restartDialog = useRef<HTMLDialogElement>(null);
   const cancelRestartButton = useRef<HTMLButtonElement>(null);
   const t = TRANSLATIONS[language];
-  const restartCopy = language === 'tr'
-    ? { title: 'Turu baştan başlat?', description: 'Mevcut turdaki ilerlemen silinecek. Kaydettiğin kartlar kalacak.', cancel: 'Vazgeç', confirm: 'Baştan başla' }
-    : { title: 'Restart the round?', description: 'Your current progress will be lost. Your saved cards will stay.', cancel: 'Cancel', confirm: 'Restart' };
+  const restartCopy = { title: translate(language, 'Turu baştan başlat?', 'Restart the round?'), description: translate(language, 'Mevcut turdaki ilerlemen silinecek. Kaydettiğin kartlar kalacak.', 'Your current progress will be lost. Your saved cards will stay.'), cancel: translate(language, 'Vazgeç', 'Cancel'), confirm: translate(language, 'Baştan başla', 'Restart') };
 
   // Sync language preference and document lang attribute
   useEffect(() => {
@@ -232,7 +231,6 @@ export default function App() {
   }, [continuation]);
   useEffect(() => { if(followsNow && followDialog.current && !followDialog.current.open) followDialog.current.showModal(); }, [followsNow]);
   const finishFollow = () => setContinuation(f => f ? {...f,done:true} : f);
-  const tr = language==='tr';
   const openShare = (card: QuestionCard) => {
     setShareCard(card);setShareFile(null);setShareImage('');setShareNote('');
     if(shareDialog.current && !shareDialog.current.open)shareDialog.current.showModal();
@@ -240,7 +238,7 @@ export default function App() {
       const image = makeShareImage(card.text[language],language);
       setShareImage(image.toDataURL('image/png'));
       image.toBlob(blob=>{ if(blob) setShareFile(new File([blob],'33-deep-'+card.id+'.png',{type:'image/png'})); }, 'image/png');
-    } catch { setShareNote(tr?'Görsel oluşturulamadı. Soruyu metin olarak kopyalayabilirsin.':'Could not make an image. You can still copy the question.'); }
+    } catch { setShareNote(translate(language, 'Görsel oluşturulamadı. Soruyu metin olarak kopyalayabilirsin.', 'Could not make an image. You can still copy the question.')); }
   };
   const sendShare = async () => {
     if(!shareFile)return;
@@ -249,12 +247,12 @@ export default function App() {
     } catch(e) { if(e instanceof DOMException && e.name==='AbortError')return; }
     const a=document.createElement('a');a.href=shareUrl||shareImage;a.download=shareFile.name;
     document.body.appendChild(a);a.click();a.remove();
-    setShareNote(tr?'İndirme açılmazsa önizleme görseline basılı tutup kaydet.':'If the download does not open, press and hold the preview to save it.');
+    setShareNote(translate(language, 'İndirme açılmazsa önizleme görseline basılı tutup kaydet.', 'If the download does not open, press and hold the preview to save it.'));
   };
   const copyShare = async () => {
     if(!shareCard)return;
-    try { await navigator.clipboard.writeText(shareCard.text[language]);setShareNote(tr?'Soru kopyalandı.':'Question copied.'); }
-    catch {setShareNote(tr?'Bu önizleme kopyalamaya izin vermiyor; soru metnini seçebilirsin.':'Copy is blocked in this preview; you can select the question text.');}
+    try { await navigator.clipboard.writeText(shareCard.text[language]);setShareNote(translate(language, 'Soru kopyalandı.', 'Question copied.')); }
+    catch {setShareNote(translate(language, 'Bu önizleme kopyalamaya izin vermiyor; soru metnini seçebilirsin.', 'Copy is blocked in this preview; you can select the question text.'));}
   };
   const isMainTabScreen = screen === 'home' || screen === 'explore' || screen === 'saved';
 
@@ -290,7 +288,7 @@ export default function App() {
           <SummaryScreen
             counts={getRoundCounts(activeSession.decisions, deckId)}
             language={language}
-            t={quick?{...deckCopy,summary:{...deckCopy.summary,kicker:tr?'7 Kartlık Hızlı Tur · 07/07':'7-Card Quick Round · 07/07',playAgain:tr?'33 kartlık tura geç':'Open the 33-card round'}}:deckCopy}
+            t={quick?{...deckCopy,summary:{...deckCopy.summary,kicker:translate(language, '7 Kartlık Hızlı Tur · 07/07', '7-Card Quick Round · 07/07'),playAgain:translate(language, '33 kartlık tura geç', 'Open the 33-card round')}}:deckCopy}
             onChangeLanguage={setLanguage}
             onPlayAgain={quick?handleOpenFullAfterQuick:handleStartNewGame}
             onBackHome={handleBackHomeFromSummary}
@@ -325,6 +323,7 @@ export default function App() {
 
             {screen === 'home' ? (
               <HomeScreen
+                language={language}
                 t={t}
                 resumableCounter={homeResume ? formatCardCounter(homeResume.currentIndex) : null}
                 resumeDeckName={homeResumeId ? DECKS[homeResumeId].title[language] : undefined}
@@ -352,6 +351,7 @@ export default function App() {
 
             {isMainTabScreen ? (
               <BottomNav
+                language={language}
                 activeTab={screen}
                 onSelectTab={setScreen}
                 savedCount={savedCardIds.length}
@@ -361,27 +361,27 @@ export default function App() {
           </>
         )}
         <dialog ref={followDialog} onClose={finishFollow} aria-labelledby="follow-title" className="m-auto max-h-[88dvh] w-[calc(100%-32px)] max-w-[350px] overflow-y-auto rounded-[24px] border border-hairline bg-cream p-5 text-ink shadow-xl backdrop:bg-ink/35">
-          <h2 id="follow-title" className="text-xl font-extrabold text-cherry">{tr?'Cevabın Devamı':'Back to the Conversation'}</h2>
+          <h2 id="follow-title" className="text-xl font-extrabold text-cherry">{translate(language, 'Cevabın Devamı', 'Back to the Conversation')}</h2>
           {continuation && <>
             <p className="mt-3 text-xs leading-relaxed text-ink-muted">{getCardById(continuation.id)?.text[language]}</p>
             <p className="mt-2 text-lg font-bold leading-snug">{FOLLOW_UPS[continuation.id]?.[language]}</p>
           </>}
-          <p className="mt-3 text-xs text-ink-muted">{tr?'Önceki cevabı veren kişi veya masadan isteyen yanıtlayabilir.':'The original speaker or anyone at the table can answer.'}</p>
+          <p className="mt-3 text-xs text-ink-muted">{translate(language, 'Önceki cevabı veren kişi veya masadan isteyen yanıtlayabilir.', 'The original speaker or anyone at the table can answer.')}</p>
           <div className="mt-4 flex gap-2">
-            <button type="button" className="min-h-11 flex-1 rounded-xl border border-hairline px-2 text-sm font-bold" onClick={()=>followDialog.current?.close()}>{tr?'Bu sefer pas':'Skip follow-up'}</button>
-            <button type="button" className="min-h-11 flex-1 rounded-xl bg-cherry px-2 text-sm font-bold text-white" onClick={()=>followDialog.current?.close()}>{tr?'Tura dön':'Back to the round'}</button>
+            <button type="button" className="min-h-11 flex-1 rounded-xl border border-hairline px-2 text-sm font-bold" onClick={()=>followDialog.current?.close()}>{translate(language, 'Bu sefer pas', 'Skip follow-up')}</button>
+            <button type="button" className="min-h-11 flex-1 rounded-xl bg-cherry px-2 text-sm font-bold text-white" onClick={()=>followDialog.current?.close()}>{translate(language, 'Tura dön', 'Back to the round')}</button>
           </div>
         </dialog>
         <dialog ref={shareDialog} aria-labelledby="share-title" className="m-auto max-h-[92dvh] w-[calc(100%-32px)] max-w-[350px] overflow-y-auto rounded-[24px] border border-hairline bg-cream p-4 text-ink shadow-xl backdrop:bg-ink/35">
-          <h2 id="share-title" className="text-lg font-extrabold">{tr?'Soru kartını paylaş':'Share this question card'}</h2>
-          <p className="mt-1 text-xs text-ink-muted">{tr?'Yalnızca soru paylaşılır, cevap değil.':'Only the question is shared, not any answer.'}</p>
+          <h2 id="share-title" className="text-lg font-extrabold">{translate(language, 'Soru kartını paylaş', 'Share this question card')}</h2>
+          <p className="mt-1 text-xs text-ink-muted">{translate(language, 'Yalnızca soru paylaşılır, cevap değil.', 'Only the question is shared, not any answer.')}</p>
           {shareImage && <img data-testid="share-card-image" src={shareImage} alt={shareCard?.text[language]} className="mx-auto mt-3 h-auto max-h-[45dvh] rounded-xl object-contain" />}
-          {shareUrl && <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="mt-1 flex min-h-11 items-center justify-center text-xs font-bold text-cherry underline">{tr?'Görseli tam boy aç':'Open full-size image'}</a>}
+          {shareUrl && <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="mt-1 flex min-h-11 items-center justify-center text-xs font-bold text-cherry underline">{translate(language, 'Görseli tam boy aç', 'Open full-size image')}</a>}
           <p className="mt-2 text-center text-xs leading-relaxed text-ink-muted">{shareCard?.text[language]}</p>
-          <button type="button" disabled={!shareFile} className="mt-3 min-h-11 w-full rounded-xl bg-cherry px-3 text-sm font-bold text-white disabled:opacity-45" onClick={()=>void sendShare()}>{tr?'Görseli paylaş / indir':'Share / download image'}</button>
+          <button type="button" disabled={!shareFile} className="mt-3 min-h-11 w-full rounded-xl bg-cherry px-3 text-sm font-bold text-white disabled:opacity-45" onClick={()=>void sendShare()}>{translate(language, 'Görseli paylaş / indir', 'Share / download image')}</button>
           <div className="mt-1 grid grid-cols-2 gap-1">
-            <button type="button" className="min-h-11 rounded-xl text-xs font-bold" onClick={()=>void copyShare()}>{tr?'Soruyu kopyala':'Copy question'}</button>
-            <button type="button" className="min-h-11 rounded-xl text-xs font-bold" onClick={()=>shareDialog.current?.close()}>{tr?'Kapat':'Close'}</button>
+            <button type="button" className="min-h-11 rounded-xl text-xs font-bold" onClick={()=>void copyShare()}>{translate(language, 'Soruyu kopyala', 'Copy question')}</button>
+            <button type="button" className="min-h-11 rounded-xl text-xs font-bold" onClick={()=>shareDialog.current?.close()}>{translate(language, 'Kapat', 'Close')}</button>
           </div>
           {shareNote && <p role="status" className="mt-1 text-xs text-ink-muted">{shareNote}</p>}
         </dialog>
@@ -419,7 +419,7 @@ function makeShareImage(question:string, language:Language):HTMLCanvasElement {
   ctx.fillStyle='#F4CED7';ctx.beginPath();ctx.arc(517,430,3.5,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.arc(553,435,3.2,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#B52D50';ctx.textAlign='center';ctx.font='800 58px system-ui, sans-serif';ctx.fillText('33 DEEP.',540,540);
-  ctx.font='700 32px system-ui, sans-serif';ctx.fillText(language==='tr'?'BİR SOHBET KARTI':'A CONVERSATION CARD',540,618);
+  ctx.font='700 32px system-ui, sans-serif';ctx.fillText(translate(language, 'BİR SOHBET KARTI', 'A CONVERSATION CARD'),540,618);
   let size=74;let lines:string[]=[];
   for(;size>=34;size-=4){
     ctx.font='700 '+size+'px system-ui, sans-serif';lines=[];let line='';
@@ -431,14 +431,14 @@ function makeShareImage(question:string, language:Language):HTMLCanvasElement {
     if(lines.length*size*1.25<=660 && lines.every(line=>ctx.measureText(line).width<=700))break;
   }
   const lineHeight=size*1.25;ctx.fillStyle='#30242A';lines.forEach((line,i)=>ctx.fillText(line,540,965-(lines.length-1)*lineHeight/2+i*lineHeight));
-  ctx.font='600 34px system-ui, sans-serif';ctx.fillStyle='#B52D50';ctx.fillText(language==='tr'?'Sohbet biraz derine insin.':'Take the conversation deeper.',540,1450);
+  ctx.font='600 34px system-ui, sans-serif';ctx.fillStyle='#B52D50';ctx.fillText(translate(language, 'Sohbet biraz derine insin.', 'Take the conversation deeper.'),540,1450);
   return c;
 }
 
 
 type RoutePair = Readonly<Record<Language,string>>;
 type BranchChoice = 0 | 1;
-const pair = (tr:string,en:string):RoutePair=>({tr,en});
+const pair = (tr:string,en:string):RoutePair=>localizedText(tr,en);
 const ROUTE_VARIANTS = [
   {story: pair('Buluşma yeri kapalı. Biriniz “Burada kalalım”, diğeriniz “Başka yere gidelim” desin. İkiniz de birer gerekçe uydurun.','Your meeting spot is closed. One of you says “Let’s stay here,” the other “Let’s go somewhere else.” Make up one reason each.'), deep: pair('Bir yeri özel yapanın mekân değil, yanındakiler olduğunu en çok ne zaman fark edersin?','When do you notice most that it’s the company, not the place, that makes somewhere special?')},
   {story: pair('Bir misafir akşamın tek kuralını bilmiyor. Biriniz ev sahibi, diğeriniz misafir olsun. İlk cümlenizi kendi gözünüzden söyleyin.','A guest doesn’t know the evening’s one rule. Play the host and the guest. Each say the first thing you’d say from that side.'), deep: pair('Bir kural ne zaman insanlara alan açar, ne zaman onları sıkıştırır?','When does a rule give people room, and when does it box them in?')},
@@ -463,7 +463,6 @@ function ChooseConversation({language,onChangeLanguage,onExit,story}:{language:L
   const [second,setSecond]=useState<BranchChoice>(0);
   const [countdown,setCountdown]=useState<number|null>(null);
   const main=useRef<HTMLElement>(null);
-  const tr=language==='tr';
   const train=story==="train";
   const firstOptions=train?TRAIN_FIRST:ROUTE_FIRST;
   const secondOptions=train?TRAIN_SECOND:ROUTE_SECOND;
@@ -484,11 +483,11 @@ function ChooseConversation({language,onChangeLanguage,onExit,story}:{language:L
   const soft='min-h-11 rounded-xl border border-hairline bg-cream-card px-3 py-2 text-sm font-bold text-ink';
   const restart=()=>{setFirst(0);setSecond(0);go(0);};
   return <div className="flex h-full min-h-0 flex-col bg-cream">
-    <TopBar language={language} onChangeLanguage={onChangeLanguage} backButton={{label:tr?'Hikâyelere dön':'Back to stories',onClick:onExit}} centerContent={<span className="text-center text-[13px] font-extrabold text-ink">{train?(tr?'Son Tren':'The Last Train'):(tr?'Sohbeti Sen Seç':'Choose the Conversation')}</span>}/>
+    <TopBar language={language} onChangeLanguage={onChangeLanguage} backButton={{label:translate(language, 'Hikâyelere dön', 'Back to stories'),onClick:onExit}} centerContent={<span className="text-center text-[13px] font-extrabold text-ink">{train?(translate(language, 'Son Tren', 'The Last Train')):(translate(language, 'Sohbeti Sen Seç', 'Choose the Conversation'))}</span>}/>
     {at<7?<>
       <div className="shrink-0 px-5 pb-1">
         <p data-testid="route-counter" className="mb-1 text-right text-xs font-bold tabular-nums text-cherry" aria-live="polite">{'0'+step}/07</p>
-        <div role="progressbar" aria-label={tr?'Tur ilerlemesi':'Round progress'} aria-valuemin={1} aria-valuemax={7} aria-valuenow={step} className="grid grid-cols-7 gap-1">{Array.from({length:7},(_,i)=><span key={i} className={'h-[3px] rounded-full '+(i<step?'bg-cherry':'bg-powder')}/>)}</div>
+        <div role="progressbar" aria-label={translate(language, 'Tur ilerlemesi', 'Round progress')} aria-valuemin={1} aria-valuemax={7} aria-valuenow={step} className="grid grid-cols-7 gap-1">{Array.from({length:7},(_,i)=><span key={i} className={'h-[3px] rounded-full '+(i<step?'bg-cherry':'bg-powder')}/>)}</div>
       </div>
       <main ref={main} className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <article aria-live="polite" className="mx-auto w-full max-w-[365px] rounded-[26px] border border-hairline bg-cream-card p-5 text-ink">
@@ -496,27 +495,27 @@ function ChooseConversation({language,onChangeLanguage,onExit,story}:{language:L
           <h1 className="text-xl font-extrabold leading-tight">{labels[at][language]}</h1>
           <p data-testid="route-question" className="mt-3 text-[18px] font-semibold leading-snug">{text[at][language]}</p>
           {at===0 && <div className="mt-4">
-            <p className="mb-3 text-xs text-ink-muted">{tr?'İsteyen cevap verir, isteyen pas geçer. Ses kaydedilmez.':'Answer if you want to, or pass. No audio is recorded.'}</p>
-            {countdown===null ? <button type="button" className={soft} onClick={()=>setCountdown(3)}>{tr?'3-2-1’i başlat':'Start countdown'}</button> : <p role="status" className="text-xl font-extrabold text-cherry">{countdown>0?countdown:(tr?'Şimdi!':'Go!')}</p>}
+            <p className="mb-3 text-xs text-ink-muted">{translate(language, 'İsteyen cevap verir, isteyen pas geçer. Ses kaydedilmez.', 'Answer if you want to, or pass. No audio is recorded.')}</p>
+            {countdown===null ? <button type="button" className={soft} onClick={()=>setCountdown(3)}>{translate(language, '3-2-1’i başlat', 'Start countdown')}</button> : <p role="status" className="text-xl font-extrabold text-cherry">{countdown>0?countdown:(translate(language, 'Şimdi!', 'Go!'))}</p>}
           </div>}
         </article>
       </main>
       <footer className="shrink-0 px-5 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {chosen ? <div className="flex flex-col gap-1.5">
           <div className="grid grid-cols-2 gap-2">{options.map((o,i)=><button type="button" key={o.en} className={cherry} onClick={()=>choice(i===0?0:1)}>{o[language]}</button>)}</div>
-          <div className="grid grid-cols-[auto_1fr] gap-2"><button type="button" className={soft} onClick={()=>go(at-1)}>{tr?'Geri':'Back'}</button><button type="button" className={soft} onClick={()=>choice(Math.random()<0.5?0:1)}>{tr?'Sen seç, 33 DEEP':'Pick for us, 33 DEEP'}</button></div>
+          <div className="grid grid-cols-[auto_1fr] gap-2"><button type="button" className={soft} onClick={()=>go(at-1)}>{translate(language, 'Geri', 'Back')}</button><button type="button" className={soft} onClick={()=>choice(Math.random()<0.5?0:1)}>{translate(language, 'Sen seç, 33 DEEP', 'Pick for us, 33 DEEP')}</button></div>
         </div> : <div className="grid grid-cols-[auto_auto_1fr] gap-2">
-          <button type="button" className={soft+' disabled:opacity-40'} disabled={at===0} onClick={()=>go(at-1)}>{tr?'Geri':'Back'}</button>
-          <button type="button" className={soft} onClick={()=>go(at+1)}>{tr?'Pas':'Pass'}</button>
-          <button type="button" className={cherry} onClick={()=>go(at+1)}>{at===6?(tr?'Turu bitir':'Finish round'):(tr?'Sonraki':'Next')}</button>
+          <button type="button" className={soft+' disabled:opacity-40'} disabled={at===0} onClick={()=>go(at-1)}>{translate(language, 'Geri', 'Back')}</button>
+          <button type="button" className={soft} onClick={()=>go(at+1)}>{translate(language, 'Pas', 'Pass')}</button>
+          <button type="button" className={cherry} onClick={()=>go(at+1)}>{at===6?(translate(language, 'Turu bitir', 'Finish round')):(translate(language, 'Sonraki', 'Next'))}</button>
         </div>}
       </footer>
     </>:<main className="no-scrollbar flex min-h-0 flex-1 flex-col justify-center gap-4 overflow-y-auto px-6 py-5 text-ink">
       <p className="text-xs font-extrabold text-cherry">07/07 · {firstOptions[first][language]} · {secondOptions[first][second][language]}</p>
-      <h1 className="text-2xl font-extrabold">{tr?'Bu yol burada bitti.':'You reached the end of this route.'}</h1>
-      <p className="text-sm text-ink-muted">{tr?'Hikâyeyi başka seçimlerle yeniden oynayabilirsiniz.':'Play the story again with different choices.'}</p>
-      <button type="button" className={cherry} onClick={restart}>{tr?'Başka yol dene':'Try another route'}</button>
-      <button type="button" className={soft} onClick={onExit}>{tr?'Hikâyelere dön':'Back to stories'}</button>
+      <h1 className="text-2xl font-extrabold">{translate(language, 'Bu yol burada bitti.', 'You reached the end of this route.')}</h1>
+      <p className="text-sm text-ink-muted">{translate(language, 'Hikâyeyi başka seçimlerle yeniden oynayabilirsiniz.', 'Play the story again with different choices.')}</p>
+      <button type="button" className={cherry} onClick={restart}>{translate(language, 'Başka yol dene', 'Try another route')}</button>
+      <button type="button" className={soft} onClick={onExit}>{translate(language, 'Hikâyelere dön', 'Back to stories')}</button>
     </main>}
   </div>;
 }
@@ -526,7 +525,7 @@ type ModeProps={language:Language;onChangeLanguage:(value:Language)=>void;onExit
 const actionMain='min-h-11 rounded-xl bg-cherry px-3 py-2 text-sm font-bold text-white';
 const actionSoft='min-h-11 rounded-xl border border-hairline bg-cream-card px-3 py-2 text-sm font-bold text-ink';
 function ModeShell({language,onChangeLanguage,onExit,title,children}:{title:string;children:import('react').ReactNode}&ModeProps){
- return <div className="flex h-full min-h-0 flex-col bg-cream"><TopBar language={language} onChangeLanguage={onChangeLanguage} backButton={{label:language==='tr'?'Geri dön':'Go back',onClick:onExit}} centerContent={<span className="px-1 text-center text-xs font-extrabold text-ink">{title}</span>}/>{children}</div>;
+ return <div className="flex h-full min-h-0 flex-col bg-cream"><TopBar language={language} onChangeLanguage={onChangeLanguage} backButton={{label:translate(language, 'Geri dön', 'Go back'),onClick:onExit}} centerContent={<span className="px-1 text-center text-xs font-extrabold text-ink">{title}</span>}/>{children}</div>;
 }
 const GUESS=[
  [pair('Plansız bir cumarteside ne yapmayı seçerdim?','What would I choose to do on a Saturday with no plans?'),pair('Beni o plana yakıştıran neydi?','What made that plan sound like me?')],
@@ -556,8 +555,8 @@ function selectTable(group:boolean,depth:TableDepth):readonly RoutePair[]{
  return [base[0],TABLE_GROUP[5],base[2],base[3],base[4],TABLE_GROUP[6],base[6]];
 }
 function ExtraMode({mode,onPickStory,...props}:{mode:ExtraScreen;onPickStory:(story:'evening'|'train')=>void}&ModeProps){
- const {language,onExit}=props,tr=language==='tr';
- const l=(trText:string,enText:string)=>tr?trText:enText;
+ const {language,onExit}=props;
+ const l=(trText:string,enText:string)=>translate(language,trText,enText);
  const guessing=mode==='guess';
  const title=guessing?l('Beni Nasıl Tanıyorsun?','How Do You See Me?'):mode==='table'?l('Bu Masaya Uygun','For This Table'):l('Sohbeti Sen Seç','Choose the Conversation');
  const [at,setAt]=useState(-1);
@@ -581,7 +580,7 @@ function ExtraMode({mode,onPickStory,...props}:{mode:ExtraScreen;onPickStory:(st
  <span className={badge}>{l('7 kart · Ücretsiz','7 cards · Free')}</span><h1 className="text-xl font-extrabold">{title}</h1>
  <p className="mt-2 text-sm text-ink-muted">{guessing?l('Telefonu tutan kişi kartı okur. Diğeri cevabı tahmin eder. Sonra gerçek cevabı sesli paylaşın ve rolleri değiştirin. Grupta her kartta iki gönüllü seçin. Puan yok, cevap kaydı yok.','The person holding the phone reads the card. Someone else guesses their answer. Then share the real answer aloud and swap roles. In a group, pick two volunteers per card. No score and no answers stored.'):l('Kişi sayısını ve sohbetin derinliğini seç. Sana uygun yedi kart hazırlayalım.','Choose a player count and depth for a seven-card round that fits your table.')}</p>
  {!guessing&&<><fieldset className="mt-4"><legend className="mb-2 text-sm font-bold">{l('Kaç kişisiniz?','How many players?')}</legend><div className="grid grid-cols-2 gap-2">{[false,true].map(g=><button key={String(g)} type="button" aria-pressed={g===group} className={g===group?actionMain:actionSoft} onClick={()=>setGroup(g)}>{g?l('3–8 kişi','3–8 people'):l('2 kişi','2 people')}</button>)}</div></fieldset>
- <fieldset className="mt-4"><legend className="mb-2 text-sm font-bold">{l('Sohbet nasıl olsun?','How deep should it go?')}</legend><div className="grid grid-cols-3 gap-2">{(['light','mixed','deep'] as const).map((d,i)=><button key={d} type="button" aria-pressed={d===depth} className={d===depth?actionMain:actionSoft} onClick={()=>setDepth(d)}>{(tr?['Hafif','Karışık','Derin']:['Light','Mixed','Deep'])[i]}</button>)}</div></fieldset></>}
+ <fieldset className="mt-4"><legend className="mb-2 text-sm font-bold">{l('Sohbet nasıl olsun?','How deep should it go?')}</legend><div className="grid grid-cols-3 gap-2">{(['light','mixed','deep'] as const).map((d,i)=><button key={d} type="button" aria-pressed={d===depth} className={d===depth?actionMain:actionSoft} onClick={()=>setDepth(d)}>{([translate(language, 'Hafif', 'Light'), translate(language, 'Karışık', 'Mixed'), translate(language, 'Derin', 'Deep')])[i]}</button>)}</div></fieldset></>}
  <button type="button" className={actionMain+' mt-4 w-full'} onClick={start}>{l('Turu başlat','Start round')}</button></article></main>:finish?<main className={shell}><article className={panel}><span className={badge}>07/07</span><h1 className="text-xl font-extrabold">{l('Tur tamamlandı','Round complete')}</h1>{!guessing&&<p className="mt-2 text-sm">{l('Konuşulan','Discussed')}: {7-Object.values(passed).filter(Boolean).length} · {l('Pas','Passed')}: {Object.values(passed).filter(Boolean).length}</p>}<button type="button" className={actionMain+' mt-4 w-full'} onClick={()=>go(-1)}>{l('Yeni tur','New round')}</button><button type="button" className={actionSoft+' mt-2 w-full'} onClick={onExit}>{l('Keşfet’e dön','Back to Explore')}</button></article></main>:<>
  <main className={shell}><article className={panel} aria-live="polite"><span className={badge} data-testid="extra-counter">{'0'+(at+1)}/07{guessing?' · '+(revealed?l('Gerçek cevap','Real answer'):l('Tahmin zamanı','Time to guess')):''}</span>
  <h1 className="text-xl font-extrabold leading-snug" data-testid="extra-question">{(guessing?GUESS[at][0]:questions[at])[language]}</h1>

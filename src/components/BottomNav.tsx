@@ -1,16 +1,18 @@
 import { Bookmark, Compass, Home } from 'lucide-react';
 import type { TranslationBundle } from '../i18n/translations';
+import { translate, type Language } from '../i18n/locales';
 
 export type MainTab = 'home' | 'explore' | 'saved';
 
 interface BottomNavProps {
+  language: Language;
   activeTab: MainTab;
   onSelectTab: (tab: MainTab) => void;
   savedCount: number;
   t: TranslationBundle;
 }
 
-export function BottomNav({ activeTab, onSelectTab, savedCount, t }: BottomNavProps) {
+export function BottomNav({ language, activeTab, onSelectTab, savedCount, t }: BottomNavProps) {
   const items: Array<{
     id: MainTab;
     label: string;
@@ -24,7 +26,7 @@ export function BottomNav({ activeTab, onSelectTab, savedCount, t }: BottomNavPr
 
   return (
     <nav
-      aria-label="Ana menü"
+      aria-label={translate(language, 'Ana menü', 'Main menu')}
       className="z-30 shrink-0 border-t border-hairline bg-cream px-2 pb-[max(0.25rem,env(safe-area-inset-bottom))]"
     >
       <div className="grid h-14 grid-cols-3 items-center">

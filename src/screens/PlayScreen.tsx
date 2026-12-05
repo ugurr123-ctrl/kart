@@ -1,3 +1,4 @@
+import { translate } from '../i18n/locales';
 import { Bookmark, Share2 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Language, QuestionCard } from '../data/cards';
@@ -81,7 +82,7 @@ export function PlayScreen({
         <div role="progressbar" aria-label={tierName} aria-valuenow={currentIndex + 1} aria-valuemin={1} aria-valuemax={total} className={sections.length===3?'grid grid-cols-3 gap-1':'grid grid-cols-1'}>
           {sections.map((count,i)=><div key={i} className="h-[3px] overflow-hidden rounded-full bg-powder/60"><div className="h-full rounded-full bg-cherry transition-[width] motion-reduce:transition-none" style={{width: Math.max(0,Math.min(1,(currentIndex+1-sections.slice(0,i).reduce((a,b)=>a+b,0))/count))*100+'%'}} /></div>)}
         </div>
-        {showIntro && isFirstCard ? <p className="mt-2 text-center text-[12px] leading-tight text-ink-muted">{language==='tr'?'Soruyu sesli oku, sonra telefonu sıradaki kişiye ver.':'Read the card aloud, then pass the phone to the next person.'}</p> : null}
+        {showIntro && isFirstCard ? <p className="mt-2 text-center text-[12px] leading-tight text-ink-muted">{translate(language, 'Soruyu sesli oku, sonra telefonu sıradaki kişiye ver.', 'Read the card aloud, then pass the phone to the next person.')}</p> : null}
       </div>
 
       {/* Center Single Question Card */}
@@ -113,7 +114,7 @@ export function PlayScreen({
             >
               {/* Top-right Bookmark Toggle */}
               <div className="flex shrink-0 items-center justify-end gap-1">
-                <button type="button" aria-label={language==='tr'?'Soru kartını paylaş':'Share question card'} className="-mt-1 inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted hover:bg-powder-soft hover:text-cherry" onClick={onShare}><Share2 className="h-5 w-5" /></button>
+                <button type="button" aria-label={translate(language, 'Soru kartını paylaş', 'Share question card')} className="-mt-1 inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted hover:bg-powder-soft hover:text-cherry" onClick={onShare}><Share2 className="h-5 w-5" /></button>
                 <button
                   type="button"
                   onClick={() => onToggleSave(card.id)}
@@ -143,7 +144,7 @@ export function PlayScreen({
                 </p>
               </div>
               {canFollow || followPending ? <div className="shrink-0 text-center">
-                {canFollow ? <button type="button" className="min-h-11 rounded-xl px-3 text-xs font-bold text-cherry hover:bg-powder-soft" onClick={onFollow}>{language==='tr'?'Buna dönelim':'Come back to this'}</button> : <p role="status" className="text-xs font-semibold text-cherry">{language==='tr'?'Bu soruya birazdan döneceğiz.':'We’ll come back to this question soon.'}</p>}
+                {canFollow ? <button type="button" className="min-h-11 rounded-xl px-3 text-xs font-bold text-cherry hover:bg-powder-soft" onClick={onFollow}>{translate(language, 'Buna dönelim', 'Come back to this')}</button> : <p role="status" className="text-xs font-semibold text-cherry">{translate(language, 'Bu soruya birazdan döneceğiz.', 'We’ll come back to this question soon.')}</p>}
               </div> : null}
             </motion.article>
           </AnimatePresence>

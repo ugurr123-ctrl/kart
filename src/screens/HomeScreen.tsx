@@ -1,8 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import { DeckCover } from '../components/DeckCover';
 import type { TranslationBundle } from '../i18n/translations';
+import { translate, type Language } from '../i18n/locales';
 
 interface HomeScreenProps {
+  language: Language;
   t: TranslationBundle;
   resumableCounter: string | null;
   resumeDeckName?: string;
@@ -11,6 +13,7 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({
+  language,
   t,
   resumableCounter,
   resumeDeckName,
@@ -59,7 +62,7 @@ export function HomeScreen({
         </button>
 
       </section>
-      <a href="/privacy.html" className="mt-2 text-center text-[11px] text-ink-muted underline">Gizlilik / Privacy</a>
+      <a href="/privacy.html" className="mt-2 text-center text-[11px] text-ink-muted underline">{translate(language, 'Gizlilik', 'Privacy')}</a>
     </main>
   );
 }

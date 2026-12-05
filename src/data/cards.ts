@@ -1,4 +1,5 @@
-export type Language = 'tr' | 'en';
+import { localizedText, type Language } from '../i18n/locales';
+export type { Language } from '../i18n/locales';
 
 export type TierId = 'warmup' | 'personal' | 'deeper';
 
@@ -29,100 +30,67 @@ export const CLASSIC_CARDS: readonly QuestionCard[] = [
     id: 'q01',
     number: 1,
     tier: 'warmup',
-    text: {
-      tr: 'Son zamanlarda fikrini sessizce değiştirdiğin bir konu ne?',
-      en: 'What is something you quietly changed your mind about recently?',
-    },
+    text: localizedText('Son zamanlarda fikrini sessizce değiştirdiğin bir konu ne?', 'What is something you quietly changed your mind about recently?'),
   },
   {
     id: 'q02',
     number: 2,
     tier: 'warmup',
-    text: {
-      tr: 'Günün en sıradan anlarından hangisi sana garip bir şekilde iyi geliyor?',
-      en: 'Which completely ordinary moment of the day unexpectedly makes you feel good?',
-    },
+    text: localizedText('Günün en sıradan anlarından hangisi sana garip bir şekilde iyi geliyor?', 'Which completely ordinary moment of the day unexpectedly makes you feel good?'),
   },
   {
     id: 'q03',
     number: 3,
     tier: 'warmup',
-    text: {
-      tr: 'Hiç para kazanmasan bile haftada birkaç saat severek yapacağın uğraş ne olurdu?',
-      en: 'What is something you would happily spend a few hours doing every week even if it never paid?',
-    },
+    text: localizedText('Hiç para kazanmasan bile haftada birkaç saat severek yapacağın uğraş ne olurdu?', 'What is something you would happily spend a few hours doing every week even if it never paid?'),
   },
   {
     id: 'q04',
     number: 4,
     tier: 'warmup',
-    text: {
-      tr: 'Bir şehri ya da mekânı ilk kez gezerken dikkatini en çok ne çeker?',
-      en: 'When you visit a new city or place for the first time, what catches your eye before anything else?',
-    },
+    text: localizedText('Bir şehri ya da mekânı ilk kez gezerken dikkatini en çok ne çeker?', 'When you visit a new city or place for the first time, what catches your eye before anything else?'),
   },
   {
     id: 'q05',
     number: 5,
     tier: 'warmup',
-    text: {
-      tr: 'Çocukken çok önemli sandığın ama bugün gülerek hatırladığın bir kural ya da inanç var mı?',
-      en: 'Is there a rule or belief you took very seriously as a kid that makes you smile now?',
-    },
+    text: localizedText('Çocukken çok önemli sandığın ama bugün gülerek hatırladığın bir kural ya da inanç var mı?', 'Is there a rule or belief you took very seriously as a kid that makes you smile now?'),
   },
   {
     id: 'q06',
     number: 6,
     tier: 'warmup',
-    text: {
-      tr: 'Yorgun bir günün sonunda zihnini gerçekten dinlendiren şey ne?',
-      en: 'At the end of an exhausting day, what actually rests your mind?',
-    },
+    text: localizedText('Yorgun bir günün sonunda zihnini gerçekten dinlendiren şey ne?', 'At the end of an exhausting day, what actually rests your mind?'),
   },
   {
     id: 'q07',
     number: 7,
     tier: 'warmup',
-    text: {
-      tr: 'Bir sohbetin ne zaman gerçekten akmaya başladığını nasıl anlarsın?',
-      en: 'How do you tell when a conversation has shifted from small talk into something real?',
-    },
+    text: localizedText('Bir sohbetin ne zaman gerçekten akmaya başladığını nasıl anlarsın?', 'How do you tell when a conversation has shifted from small talk into something real?'),
   },
   {
     id: 'q08',
     number: 8,
     tier: 'warmup',
-    text: {
-      tr: 'İlk defa denediğinde beklediğinden çok daha fazla hoşuna giden bir şey oldu mu?',
-      en: 'What is something you tried for the first time that surprised you by how much you enjoyed it?',
-    },
+    text: localizedText('İlk defa denediğinde beklediğinden çok daha fazla hoşuna giden bir şey oldu mu?', 'What is something you tried for the first time that surprised you by how much you enjoyed it?'),
   },
   {
     id: 'q09',
     number: 9,
     tier: 'warmup',
-    text: {
-      tr: 'Küçük bir günlük alışkanlığını hiç zorlanmadan değiştirebilsen hangisinden başlardın?',
-      en: 'If you could effortlessly swap out one small daily habit, which one would you choose?',
-    },
+    text: localizedText('Küçük bir günlük alışkanlığını hiç zorlanmadan değiştirebilsen hangisinden başlardın?', 'If you could effortlessly swap out one small daily habit, which one would you choose?'),
   },
   {
     id: 'q10',
     number: 10,
     tier: 'warmup',
-    text: {
-      tr: 'İnsanların senin hakkında ilk bakışta genelde yanlış tahmin ettiği bir şey var mı?',
-      en: 'What is something people often guess wrong about you at first glance?',
-    },
+    text: localizedText('İnsanların senin hakkında ilk bakışta genelde yanlış tahmin ettiği bir şey var mı?', 'What is something people often guess wrong about you at first glance?'),
   },
   {
     id: 'q11',
     number: 11,
     tier: 'warmup',
-    text: {
-      tr: 'Şu sıralar seni en çok meraklandıran ama henüz vakit ayıramadığın konu ne?',
-      en: 'What has been quietly making you curious lately that you haven’t made time for yet?',
-    },
+    text: localizedText('Şu sıralar seni en çok meraklandıran ama henüz vakit ayıramadığın konu ne?', 'What has been quietly making you curious lately that you haven’t made time for yet?'),
   },
 
   // Tier 2: Biraz kişisel / A little personal (12–22)
@@ -130,100 +98,67 @@ export const CLASSIC_CARDS: readonly QuestionCard[] = [
     id: 'q12',
     number: 12,
     tier: 'personal',
-    text: {
-      tr: 'Hangi küçük hareket sana gerçekten dinlendiğini hissettirir?',
-      en: 'What small gesture makes you feel genuinely listened to?',
-    },
+    text: localizedText('Hangi küçük hareket sana gerçekten dinlendiğini hissettirir?', 'What small gesture makes you feel genuinely listened to?'),
   },
   {
     id: 'q13',
     number: 13,
     tier: 'personal',
-    text: {
-      tr: 'Zor bir karar verirken daha çok mantığına mı, sezginin ilk sesine mi güvenirsin?',
-      en: 'When you face a difficult decision, do you trust careful logic or your first instinct more?',
-    },
+    text: localizedText('Zor bir karar verirken daha çok mantığına mı, sezginin ilk sesine mi güvenirsin?', 'When you face a difficult decision, do you trust careful logic or your first instinct more?'),
   },
   {
     id: 'q14',
     number: 14,
     tier: 'personal',
-    text: {
-      tr: 'Birine “hayır” demek senin için ne zaman kolay, ne zaman hâlâ zor oluyor?',
-      en: 'When is saying “no” easy for you, and when does it still feel hard?',
-    },
+    text: localizedText('Birine “hayır” demek senin için ne zaman kolay, ne zaman hâlâ zor oluyor?', 'When is saying “no” easy for you, and when does it still feel hard?'),
   },
   {
     id: 'q15',
     number: 15,
     tier: 'personal',
-    text: {
-      tr: 'Son bir yılda kendinle ilgili yeni fark ettiğin bir özellik ne?',
-      en: 'What is something new you noticed about yourself over the past year?',
-    },
+    text: localizedText('Son bir yılda kendinle ilgili yeni fark ettiğin bir özellik ne?', 'What is something new you noticed about yourself over the past year?'),
   },
   {
     id: 'q16',
     number: 16,
     tier: 'personal',
-    text: {
-      tr: 'Bir arkadaşlıkta ya da yakın bağda güvenin en hızlı nasıl kurulduğunu düşünüyorsun?',
-      en: 'In a friendship or close connection, what builds trust the fastest for you?',
-    },
+    text: localizedText('Bir arkadaşlıkta ya da yakın bağda güvenin en hızlı nasıl kurulduğunu düşünüyorsun?', 'In a friendship or close connection, what builds trust the fastest for you?'),
   },
   {
     id: 'q17',
     number: 17,
     tier: 'personal',
-    text: {
-      tr: 'Eskiden kontrol etmek için çok uğraştığın ama artık akışına bıraktığın bir şey var mı?',
-      en: 'Is there something you used to try very hard to control that you now let unfold?',
-    },
+    text: localizedText('Eskiden kontrol etmek için çok uğraştığın ama artık akışına bıraktığın bir şey var mı?', 'Is there something you used to try very hard to control that you now let unfold?'),
   },
   {
     id: 'q18',
     number: 18,
     tier: 'personal',
-    text: {
-      tr: 'İyi hissetmediğin zamanlarda ne daha çok iyi gelir: konuşmak mı, sadece yanında olunması mı?',
-      en: 'When you’re having a rough time, what helps more: talking it through, or just having quiet company?',
-    },
+    text: localizedText('İyi hissetmediğin zamanlarda ne daha çok iyi gelir: konuşmak mı, sadece yanında olunması mı?', 'When you’re having a rough time, what helps more: talking it through, or just having quiet company?'),
   },
   {
     id: 'q19',
     number: 19,
     tier: 'personal',
-    text: {
-      tr: 'Hayatındaki tempo biraz yavaşladığında aklına ilk hangi düşünceler geliyor?',
-      en: 'When life finally slows down for a moment, what thoughts tend to surface first?',
-    },
+    text: localizedText('Hayatındaki tempo biraz yavaşladığında aklına ilk hangi düşünceler geliyor?', 'When life finally slows down for a moment, what thoughts tend to surface first?'),
   },
   {
     id: 'q20',
     number: 20,
     tier: 'personal',
-    text: {
-      tr: 'Bir hatanı kabul etmek sana ne zaman hafiflik, ne zaman ağırlık verir?',
-      en: 'When does admitting you were wrong feel like a relief, and when does it still sting?',
-    },
+    text: localizedText('Bir hatanı kabul etmek sana ne zaman hafiflik, ne zaman ağırlık verir?', 'When does admitting you were wrong feel like a relief, and when does it still sting?'),
   },
   {
     id: 'q21',
     number: 21,
     tier: 'personal',
-    text: {
-      tr: 'Başkasından duyduğun ve beklediğinden çok daha uzun süre aklında kalan bir söz oldu mu?',
-      en: 'What piece of advice have you heard that stayed with you much longer than you expected?',
-    },
+    text: localizedText('Başkasından duyduğun ve beklediğinden çok daha uzun süre aklında kalan bir söz oldu mu?', 'What piece of advice have you heard that stayed with you much longer than you expected?'),
   },
   {
     id: 'q22',
     number: 22,
     tier: 'personal',
-    text: {
-      tr: 'Kendini en çok nasıl ortamlarda ya da nasıl bir atmosferde olduğun gibi hissedersin?',
-      en: 'In what kind of spaces, or around what kind of energy, do you feel most like yourself?',
-    },
+    text: localizedText('Kendini en çok nasıl ortamlarda ya da nasıl bir atmosferde olduğun gibi hissedersin?', 'In what kind of spaces, or around what kind of energy, do you feel most like yourself?'),
   },
 
   // Tier 3: Derine in / Go deeper (23–33)
@@ -231,100 +166,67 @@ export const CLASSIC_CARDS: readonly QuestionCard[] = [
     id: 'q23',
     number: 23,
     tier: 'deeper',
-    text: {
-      tr: 'Hayatında dönüm noktası olduğunu ancak geriye bakınca fark ettiğin bir an hangisi?',
-      en: 'What moment turned out to be a turning point in your life only when you looked back on it?',
-    },
+    text: localizedText('Hayatında dönüm noktası olduğunu ancak geriye bakınca fark ettiğin bir an hangisi?', 'What moment turned out to be a turning point in your life only when you looked back on it?'),
   },
   {
     id: 'q24',
     number: 24,
     tier: 'deeper',
-    text: {
-      tr: 'Geçmişine baktığında, “keşke o dönem kendime biraz daha nazik davransaydım” dediğin bir zaman var mı?',
-      en: 'Looking back, is there a season of your life where you wish you had been gentler with yourself?',
-    },
+    text: localizedText('Geçmişine baktığında, “keşke o dönem kendime biraz daha nazik davransaydım” dediğin bir zaman var mı?', 'Looking back, is there a season of your life where you wish you had been gentler with yourself?'),
   },
   {
     id: 'q25',
     number: 25,
     tier: 'deeper',
-    text: {
-      tr: 'İnsanların seni nasıl hatırlamasından bağımsız olarak, bu hayatı içeriden nasıl yaşamış olmak istersin?',
-      en: 'Setting aside how others remember you, how do you want this life to have felt from the inside?',
-    },
+    text: localizedText('İnsanların seni nasıl hatırlamasından bağımsız olarak, bu hayatı içeriden nasıl yaşamış olmak istersin?', 'Setting aside how others remember you, how do you want this life to have felt from the inside?'),
   },
   {
     id: 'q26',
     number: 26,
     tier: 'deeper',
-    text: {
-      tr: 'Uzun zamandır ertelediğin ama yaptığında içini rahatlatacağını bildiğin bir konuşma ya da adım var mı?',
-      en: 'Is there a conversation or step you’ve been putting off that you know would bring you peace?',
-    },
+    text: localizedText('Uzun zamandır ertelediğin ama yaptığında içini rahatlatacağını bildiğin bir konuşma ya da adım var mı?', 'Is there a conversation or step you’ve been putting off that you know would bring you peace?'),
   },
   {
     id: 'q27',
     number: 27,
     tier: 'deeper',
-    text: {
-      tr: 'Olgunlaşmak senin için daha çok yeni şeyler kazanmak mı, yoksa neleri bırakmayı öğrenmek mi oldu?',
-      en: 'Has growing older been more about what you’ve gained, or what you’ve learned to let go of?',
-    },
+    text: localizedText('Olgunlaşmak senin için daha çok yeni şeyler kazanmak mı, yoksa neleri bırakmayı öğrenmek mi oldu?', 'Has growing older been more about what you’ve gained, or what you’ve learned to let go of?'),
   },
   {
     id: 'q28',
     number: 28,
     tier: 'deeper',
-    text: {
-      tr: 'Şu anki hâlinin, beş yıl önceki hâline söyleyeceği en dürüst cümle ne olurdu?',
-      en: 'What is the most honest thing your present self would tell the version of you from five years ago?',
-    },
+    text: localizedText('Şu anki hâlinin, beş yıl önceki hâline söyleyeceği en dürüst cümle ne olurdu?', 'What is the most honest thing your present self would tell the version of you from five years ago?'),
   },
   {
     id: 'q29',
     number: 29,
     tier: 'deeper',
-    text: {
-      tr: 'Seni daha çok hangisi düşündürür: deneyip olmaması mı, yoksa hiç denemediğini fark etmek mi?',
-      en: 'What unsettles you more: trying and falling short, or realizing you never really tried?',
-    },
+    text: localizedText('Seni daha çok hangisi düşündürür: deneyip olmaması mı, yoksa hiç denemediğini fark etmek mi?', 'What unsettles you more: trying and falling short, or realizing you never really tried?'),
   },
   {
     id: 'q30',
     number: 30,
     tier: 'deeper',
-    text: {
-      tr: 'Hayatında eksikliğini hissettiğin ama uzun süre adını koyamadığın bir duygu oldu mu?',
-      en: 'Have you ever felt the absence of something in your life before you even had a word for it?',
-    },
+    text: localizedText('Hayatında eksikliğini hissettiğin ama uzun süre adını koyamadığın bir duygu oldu mu?', 'Have you ever felt the absence of something in your life before you even had a word for it?'),
   },
   {
     id: 'q31',
     number: 31,
     tier: 'deeper',
-    text: {
-      tr: 'Birine içten bir teşekkür borçlu olduğunu hissettiğin ama henüz tam söyleyemediğin bir an var mı?',
-      en: 'Is there a quiet thank-you you feel you owe someone that you haven’t fully put into words yet?',
-    },
+    text: localizedText('Birine içten bir teşekkür borçlu olduğunu hissettiğin ama henüz tam söyleyemediğin bir an var mı?', 'Is there a quiet thank-you you feel you owe someone that you haven’t fully put into words yet?'),
   },
   {
     id: 'q32',
     number: 32,
     tier: 'deeper',
-    text: {
-      tr: 'Kendi değerlerinle çevrenin beklentileri çatıştığında bugüne kadar en çok neyi korumaya çalıştın?',
-      en: 'When your own values clashed with what others expected of you, what have you worked hardest to protect?',
-    },
+    text: localizedText('Kendi değerlerinle çevrenin beklentileri çatıştığında bugüne kadar en çok neyi korumaya çalıştın?', 'When your own values clashed with what others expected of you, what have you worked hardest to protect?'),
   },
   {
     id: 'q33',
     number: 33,
     tier: 'deeper',
-    text: {
-      tr: 'Bu masadaki herkesin bir yıl sonra bugünle ilgili güzel bir şey hatırlamasını istesen, o ne olurdu?',
-      en: 'If everyone here were to remember one good thing about today a year from now, what would you hope it is?',
-    },
+    text: localizedText('Bu masadaki herkesin bir yıl sonra bugünle ilgili güzel bir şey hatırlamasını istesen, o ne olurdu?', 'If everyone here were to remember one good thing about today a year from now, what would you hope it is?'),
   },
 ] as const;
 
@@ -347,7 +249,7 @@ export interface Deck {
   couple?: true;
 }
 function makeCards(prefix: string, pairs: readonly (readonly [string,string])[]): readonly QuestionCard[] {
-  return pairs.map(([tr,en],i)=>({id: prefix + String(i+1).padStart(2,'0'), number:i+1, tier:i<11?'warmup':i<22?'personal':'deeper', text:{tr,en}}));
+  return pairs.map(([tr,en],i)=>({id: prefix + String(i+1).padStart(2,'0'), number:i+1, tier:i<11?'warmup':i<22?'personal':'deeper', text:localizedText(tr,en)}));
 }
 const FIRST = makeCards('first-', [
   ["Bir buluşma yerine on dakika erken varsan o zamanı nasıl geçirirsin?","If you arrive ten minutes early to meet someone, how do you spend the time?"],
@@ -454,7 +356,7 @@ const NIGHT = makeCards('night-', [
 ["Birine yakınlığını kelimeler olmadan göstermek istesen nasıl bir davranış seçerdin?","If you wanted to show someone you felt close to them without using words, what would you do?"],
 ["Bu geceden yarına bir karar değil de bir düşünce bırakacak olsan, ne bırakırdın?","If you could take one thought, rather than a decision, from tonight into tomorrow, what would it be?"]
 ]);
-export const FOLLOW_UPS: Partial<Record<string, Record<Language,string>>> = {"q01":{"tr":"Az önce fikrimizin değiştiği konuları konuştuk. Eski fikrini savunan biriyle karşılaşsan ona ne sorardın?","en":"We talked about changing our minds. What would you ask someone who still sees it the way you used to?"},"q04":{"tr":"Yeni bir yerde ilk göze çarpan şeyleri konuşmuştuk. O ayrıntıyı birine gösterirken orası hakkında neyi fark etmesini isterdin?","en":"We talked about what catches your eye in a new place. If you pointed that detail out, what would you want someone to notice about the place?"},"q07":{"tr":"Sohbetin akmaya başladığı anı konuşmuştuk. Öyle bir anda normalde sormayacağın hangi soruyu sorabilirsin?","en":"We talked about what makes a conversation start flowing. At that point, what might you ask that you usually wouldn’t?"},"q10":{"tr":"İlk izlenimlerin nasıl yanıltabildiğini konuşmuştuk. İnsanlar seni biraz tanıyınca neyi fark etsin isterdin?","en":"We talked about how first impressions can be misleading. What would you like people to notice once they get to know you a little?"},"q12":{"tr":"Dinlendiğini hissettiren küçük hareketleri konuşmuştuk. ‘Seni dinliyorum’ demeden bunu hissettirmek için sen ne yaparsın?","en":"We talked about the little gestures that make you feel heard. How do you show someone you’re listening without saying it out loud?"},"q15":{"tr":"Son bir yılda kendimizde fark ettiğimiz şeyleri konuşmuştuk. Sende böyle bir farkındalık bir sonraki kararını nasıl değiştirebilir?","en":"We talked about things we noticed about ourselves this past year. How might one of those discoveries change your next decision?"}};
+export const FOLLOW_UPS: Partial<Record<string, Record<Language,string>>> = {"q01":localizedText("Az önce fikrimizin değiştiği konuları konuştuk. Eski fikrini savunan biriyle karşılaşsan ona ne sorardın?", "We talked about changing our minds. What would you ask someone who still sees it the way you used to?"),"q04":localizedText("Yeni bir yerde ilk göze çarpan şeyleri konuşmuştuk. O ayrıntıyı birine gösterirken orası hakkında neyi fark etmesini isterdin?", "We talked about what catches your eye in a new place. If you pointed that detail out, what would you want someone to notice about the place?"),"q07":localizedText("Sohbetin akmaya başladığı anı konuşmuştuk. Öyle bir anda normalde sormayacağın hangi soruyu sorabilirsin?", "We talked about what makes a conversation start flowing. At that point, what might you ask that you usually wouldn’t?"),"q10":localizedText("İlk izlenimlerin nasıl yanıltabildiğini konuşmuştuk. İnsanlar seni biraz tanıyınca neyi fark etsin isterdin?", "We talked about how first impressions can be misleading. What would you like people to notice once they get to know you a little?"),"q12":localizedText("Dinlendiğini hissettiren küçük hareketleri konuşmuştuk. ‘Seni dinliyorum’ demeden bunu hissettirmek için sen ne yaparsın?", "We talked about the little gestures that make you feel heard. How do you show someone you’re listening without saying it out loud?"),"q15":localizedText("Son bir yılda kendimizde fark ettiğimiz şeyleri konuşmuştuk. Sende böyle bir farkındalık bir sonraki kararını nasıl değiştirebilir?", "We talked about things we noticed about ourselves this past year. How might one of those discoveries change your next decision?")};
 const WHAT_IF = makeCards('whatif-', [
   ["Mahallende yaptığın her şeyin bir fon müziği olsaydı, markete girerken ne çalardı?","If everything you did in your neighborhood had a soundtrack, what would play as you walked into the grocery store?"],
   ["Bir kafede siparişin içecek değil de bir ruh hali olsaydı, bugün menüden ne isterdin?","If you could order a mood instead of a drink at a café, what would you order today?"],
@@ -771,52 +673,52 @@ const CHANGE_MY_MIND = makeCards('change-my-mind-', [
   ["Bu turda hangi kartta fikrini değiştirebilecek bir gerekçe duydun? Böyle bir an olmadıysa hangi görüşü daha iyi anladın?","On which card did you hear a reason that could change your mind? If none did, which viewpoint do you understand better now?"],
 ]);
 export const DECKS: Record<DeckId, Deck> = {
-  [CLASSIC_DECK_ID]: {id:CLASSIC_DECK_ID,title:{tr:'Klasik Deste',en:'Classic Deck'},description:{tr:'Hafif başlar, derine iner.',en:'Starts light, goes deeper.'},tint:'#F4CED7',cards:CLASSIC_CARDS},
-  'first-impressions': {id:'first-impressions',title:{tr:'İlk Tanışma',en:'First Impressions'},description:{tr:'Yeni tanıştıklarınla buzları kır.',en:'Break the ice with someone new.'},tint:'#F6E6B6',cards:FIRST},
-  'among-friends': {id:'among-friends',title:{tr:'Arkadaş Arası',en:'Among Friends'},description:{tr:'Ortak anıları yeniden aç.',en:'Revisit the stories you share.'},tint:'#DDE9D8',cards:FRIENDS},
-  'after-hours': {id:'after-hours',title:{tr:'Gece Sohbeti',en:'After Hours'},description:{tr:'Gece uzayınca konuşulanlar.',en:'For when the conversation goes past midnight.'},tint:'#EAE1F4',cards:NIGHT},
-  'what-if': {id:'what-if',title:{tr:'Ya Öyle Olsaydı?',en:'What If?'},description:{tr:'Bir ihtimal hayal et. Seçiminin hikâyesini anlat.',en:'Imagine a different possibility and tell the story behind your choice.'},tint:'#DDE8F4',cards:WHAT_IF},
-  'ask-boyfriend': {id:'ask-boyfriend',title:{tr:'Erkek Arkadaşına Sor',en:'Ask Your Boyfriend'},description:{tr:'Ortak anılardan başlayıp destek, alan ve geleceği konuşun.',en:'Start with shared memories, then talk about support, space, and the future.'},tint:'#E5DFEF',cards:BOYFRIEND,couple:true},
-  'ask-girlfriend': {id:'ask-girlfriend',title:{tr:'Kız Arkadaşına Sor',en:'Ask Your Girlfriend'},description:{tr:'Küçük sürprizlerden başlayıp birbirinizi nasıl duyduğunuzu keşfedin.',en:'Start with little surprises, then explore what helps you feel heard.'},tint:'#F2DAD5',cards:GIRLFRIEND,couple:true},
+  [CLASSIC_DECK_ID]: {id:CLASSIC_DECK_ID,title:localizedText('Klasik Deste', 'Classic Deck'),description:localizedText('Hafif başlar, derine iner.', 'Starts light, goes deeper.'),tint:'#F4CED7',cards:CLASSIC_CARDS},
+  'first-impressions': {id:'first-impressions',title:localizedText('İlk Tanışma', 'First Impressions'),description:localizedText('Yeni tanıştıklarınla buzları kır.', 'Break the ice with someone new.'),tint:'#F6E6B6',cards:FIRST},
+  'among-friends': {id:'among-friends',title:localizedText('Arkadaş Arası', 'Among Friends'),description:localizedText('Ortak anıları yeniden aç.', 'Revisit the stories you share.'),tint:'#DDE9D8',cards:FRIENDS},
+  'after-hours': {id:'after-hours',title:localizedText('Gece Sohbeti', 'After Hours'),description:localizedText('Gece uzayınca konuşulanlar.', 'For when the conversation goes past midnight.'),tint:'#EAE1F4',cards:NIGHT},
+  'what-if': {id:'what-if',title:localizedText('Ya Öyle Olsaydı?', 'What If?'),description:localizedText('Bir ihtimal hayal et. Seçiminin hikâyesini anlat.', 'Imagine a different possibility and tell the story behind your choice.'),tint:'#DDE8F4',cards:WHAT_IF},
+  'ask-boyfriend': {id:'ask-boyfriend',title:localizedText('Erkek Arkadaşına Sor', 'Ask Your Boyfriend'),description:localizedText('Ortak anılardan başlayıp destek, alan ve geleceği konuşun.', 'Start with shared memories, then talk about support, space, and the future.'),tint:'#E5DFEF',cards:BOYFRIEND,couple:true},
+  'ask-girlfriend': {id:'ask-girlfriend',title:localizedText('Kız Arkadaşına Sor', 'Ask Your Girlfriend'),description:localizedText('Küçük sürprizlerden başlayıp birbirinizi nasıl duyduğunuzu keşfedin.', 'Start with little surprises, then explore what helps you feel heard.'),tint:'#F2DAD5',cards:GIRLFRIEND,couple:true},
   'family-album': {
     id: 'family-album',
-    title: {tr:'Aile Albümü',en:'Family Album'},
-    description: {tr:'Aile anılarından bugüne uzanan bir sohbet.',en:'A conversation from shared family memories to the present.'},
+    title: localizedText('Aile Albümü', 'Family Album'),
+    description: localizedText('Aile anılarından bugüne uzanan bir sohbet.', 'A conversation from shared family memories to the present.'),
     tint: '#F3DFCB',
     cards: FAMILY_ALBUM,
   },
   'travel-companions': {
     id: 'travel-companions',
-    title: {tr:'Yol Arkadaşları',en:'Travel Companions'},
-    description: {tr:'Yolculukların küçük ayrıntılarını ve büyük hikâyelerini paylaş.',en:'Share the small details and big stories from your travels.'},
+    title: localizedText('Yol Arkadaşları', 'Travel Companions'),
+    description: localizedText('Yolculukların küçük ayrıntılarını ve büyük hikâyelerini paylaş.', 'Share the small details and big stories from your travels.'),
     tint: '#D8EBE8',
     cards: TRAVEL_COMPANIONS,
   },
   'group-chat': {
     id: 'group-chat',
-    title: { tr: "Grup Sohbeti", en: "Group Chat" },
-    description: { tr: "Bir arkadaşını seç, arkasındaki hikâyeyi anlat.", en: "Pick a friend and tell the story behind your choice." },
+    title: localizedText("Grup Sohbeti", "Group Chat"),
+    description: localizedText("Bir arkadaşını seç, arkasındaki hikâyeyi anlat.", "Pick a friend and tell the story behind your choice."),
     tint: '#F1DDF5',
     cards: GROUP_CHAT,
   },
   'red-flags': {
     id: 'red-flags',
-    title: { tr: "Kırmızı Bayrak mı?", en: "Red Flag or Green?" },
-    description: { tr: "Kırmızı, yeşil ya da duruma bağlı de. Kararını hangi ayrıntı değiştirirdi?", en: "Call it red, green, or depends. What detail would change your answer?" },
+    title: localizedText("Kırmızı Bayrak mı?", "Red Flag or Green?"),
+    description: localizedText("Kırmızı, yeşil ya da duruma bağlı de. Kararını hangi ayrıntı değiştirirdi?", "Call it red, green, or depends. What detail would change your answer?"),
     tint: '#F5DAD6',
     cards: RED_FLAGS,
   },
   'my-era': {
     id: 'my-era',
-    title: { tr: "Benim Dönemim", en: "My Era" },
-    description: { tr: "Eski heveslerini, takıntılarını ve hâlâ sevdiğin şeyleri anlat.", en: "Talk about past phases, old obsessions, and what you still love." },
+    title: localizedText("Benim Dönemim", "My Era"),
+    description: localizedText("Eski heveslerini, takıntılarını ve hâlâ sevdiğin şeyleri anlat.", "Talk about past phases, old obsessions, and what you still love."),
     tint: '#E1DDF7',
     cards: MY_ERA,
   },
   'change-my-mind': {
     id: 'change-my-mind',
-    title: { tr: "Fikrimi Değiştir", en: "Change My Mind" },
-    description: { tr: "Bir taraf seç, gerekçeni anlat ve fikrini değiştirmeye açık ol.", en: "Pick a side, make your case, and stay open to changing your mind." },
+    title: localizedText("Fikrimi Değiştir", "Change My Mind"),
+    description: localizedText("Bir taraf seç, gerekçeni anlat ve fikrini değiştirmeye açık ol.", "Pick a side, make your case, and stay open to changing your mind."),
     tint: '#DCEBD6',
     cards: CHANGE_MY_MIND,
   },

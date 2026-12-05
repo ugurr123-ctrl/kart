@@ -1,4 +1,5 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Globe2 } from 'lucide-react';
+import { LANGUAGES, isLanguage, translate } from '../i18n/locales';
 import type { Language } from '../data/cards';
 import { BrandLogo } from './BrandLogo';
 
@@ -9,36 +10,17 @@ interface LanguageToggleProps {
 
 export function LanguageToggle({ language, onChange }: LanguageToggleProps) {
   return (
-    <div
-      className="inline-flex h-11 shrink-0 items-center rounded-xl border border-hairline bg-cream-card p-1"
-      role="group"
-      aria-label="Language"
-    >
-      <button
-        type="button"
-        onClick={() => onChange('tr')}
-        aria-pressed={language === 'tr'}
-        className={`flex h-9 min-w-[40px] items-center justify-center rounded-lg px-2.5 text-xs font-bold tracking-wide whitespace-nowrap transition-colors duration-150 ${
-          language === 'tr'
-            ? 'bg-cherry text-cream'
-            : 'text-ink-muted hover:text-ink'
-        }`}
+    <label className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-hairline bg-cream-card px-2 text-ink">
+      <Globe2 className="h-4 w-4" aria-hidden="true" />
+      <select
+        aria-label={translate(language, 'Dil', 'Language')}
+        className="h-full max-w-[92px] bg-transparent text-xs font-bold text-cherry"
+        value={language}
+        onChange={(event) => { if (isLanguage(event.target.value)) onChange(event.target.value); }}
       >
-        TR
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange('en')}
-        aria-pressed={language === 'en'}
-        className={`flex h-9 min-w-[40px] items-center justify-center rounded-lg px-2.5 text-xs font-bold tracking-wide whitespace-nowrap transition-colors duration-150 ${
-          language === 'en'
-            ? 'bg-cherry text-cream'
-            : 'text-ink-muted hover:text-ink'
-        }`}
-      >
-        EN
-      </button>
-    </div>
+        {LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+      </select>
+    </label>
   );
 }
 

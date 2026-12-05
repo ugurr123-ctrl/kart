@@ -1,3 +1,4 @@
+import { translate } from '../i18n/locales';
 import { Play, RotateCcw } from 'lucide-react';
 import { CLASSIC_DECK_ID, DECK_TIERS, type Deck, type Language } from '../data/cards';
 import { PastelCover } from './ExploreScreen';
@@ -23,7 +24,7 @@ export function DeckDetailScreen({
   onStartNewGame,
   onResumeGame,
 }: DeckDetailScreenProps) {
-  const playerMeta = language==='tr' ? (deck.couple ? '2 kişi · 33 soru' : '2–8 kişi · 33 soru') : (deck.couple ? '2 players · 33 questions' : '2–8 players · 33 questions');
+  const playerMeta = (deck.couple ? translate(language, '2 kişi · 33 soru', '2 players · 33 questions') : translate(language, '2–8 kişi · 33 soru', '2–8 players · 33 questions'));
   return (
     <main className="flex min-h-0 flex-1 flex-col justify-between px-6 pt-1 pb-5">
       <div className="no-scrollbar flex min-h-0 flex-col overflow-y-auto">
@@ -105,10 +106,10 @@ export function DeckDetailScreen({
             onClick={onStartNewGame}
             className="inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-cherry px-6 text-[15px] font-semibold text-cream transition-colors duration-150 hover:bg-cherry-hover active:bg-cherry-pressed"
           >
-            <span>{language==='tr'?'33 kartla oyna':'Play 33 cards'}</span>
+            <span>{translate(language, '33 kartla oyna', 'Play 33 cards')}</span>
           </button>
         )}
-        {onStartQuick && <button type="button" onClick={onStartQuick} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-hairline bg-cream-card px-4 text-sm font-bold text-cherry hover:bg-powder-soft">{language==='tr'?'Hızlı Tur · 7 kart':'Quick Round · 7 cards'}</button>}
+        {onStartQuick && <button type="button" onClick={onStartQuick} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-hairline bg-cream-card px-4 text-sm font-bold text-cherry hover:bg-powder-soft">{translate(language, 'Hızlı Tur · 7 kart', 'Quick Round · 7 cards')}</button>}
       </section>
     </main>
   );

@@ -1,5 +1,6 @@
 import { CLASSIC_DECK_ID, DECK_IDS, DECKS, isDeckId, type DeckId, type Language } from '../data/cards';
 import type { CardDecision, GameSession } from './gameLogic';
+import { isLanguage } from '../i18n/locales';
 
 const STORAGE_KEYS = {
   language: '33deep.language.v1',
@@ -12,7 +13,10 @@ const sessionKey = (id: DeckId) => id === CLASSIC_DECK_ID ? STORAGE_KEYS.session
 const RECENT_KEY = '33deep.recentDeck.v1';
 export function loadRecentDeck(): DeckId { try { const id = window.localStorage.getItem(RECENT_KEY); return isDeckId(id) ? id : CLASSIC_DECK_ID; } catch { return CLASSIC_DECK_ID; } }
 export function saveRecentDeck(id: DeckId) { try { window.localStorage.setItem(RECENT_KEY,id); } catch {} }
-const deviceLanguage = (): Language => typeof navigator !== 'undefined' && /^tr(?:-|$)/i.test(navigator.language) ? 'tr' : 'en';
+const deviceLanguage = (): Language => {
+  const code = typeof navigator !== 'undefined' ? navigator.language.split('-')[0].toLowerCase() : 'en';
+  return isLanguage(code) ? code : 'en';
+};
 
 function isBrowserStorageAvailable(): boolean {
   try {
@@ -26,7 +30,7 @@ export function loadLanguage(): Language {
   if (!isBrowserStorageAvailable()) return deviceLanguage();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEYS.language);
-    if (raw === 'tr' || raw === 'en') {
+    if (isLanguage(raw)) {
       return raw;
     }
   } catch {
