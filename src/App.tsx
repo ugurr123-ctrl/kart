@@ -266,7 +266,7 @@ export default function App() {
 
   return (
     <div className="flex h-[100dvh] w-full justify-center overflow-hidden bg-cream sm:bg-cream-desk">
-      <div className="relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-cream sm:border-x sm:border-hairline">
+      <div className="relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-cream pt-[env(safe-area-inset-top,0px)] sm:border-x sm:border-hairline">
         {screen === 'choose-route' ? (
           <ChooseConversation story={routeStory} language={language} onChangeLanguage={setLanguage} onExit={()=>setScreen('stories')} />
         ) : screen==='guess'||screen==='table'||screen==='stories' ? (
