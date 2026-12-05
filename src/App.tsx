@@ -47,15 +47,9 @@ export default function App() {
   const [savedCardIds, setSavedCardIds] = useState<string[]>(() => loadSavedCardIds());
   const [deckId, setDeckId] = useState<DeckId>(CLASSIC_DECK_ID);
   const [recentDeck, setRecentDeck] = useState<DeckId>(loadRecentDeck);
-  const [sessions, setSessions] = useState<Record<DeckId, GameSession | null>>(() => ({
-    [CLASSIC_DECK_ID]: loadGameSession(CLASSIC_DECK_ID),
-    'first-impressions': loadGameSession('first-impressions'),
-    'among-friends': loadGameSession('among-friends'),
-    'after-hours': loadGameSession('after-hours'),
-    'what-if': loadGameSession('what-if'),
-    'ask-boyfriend': loadGameSession('ask-boyfriend'),
-    'ask-girlfriend': loadGameSession('ask-girlfriend'),
-  }));
+  const [sessions, setSessions] = useState<Record<DeckId, GameSession | null>>(
+    () => Object.fromEntries(DECK_IDS.map(id => [id, loadGameSession(id)])) as Record<DeckId, GameSession | null>,
+  );
   const [sampleSession, setSample] = useState<GameSession | null>(null);
   const [quick, setQuick] = useState(false);
   const session = quick ? sampleSession : sessions[deckId];

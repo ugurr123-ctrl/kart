@@ -332,7 +332,11 @@ export function getCardById(cardId: string): QuestionCard | undefined {
   return ALL_CARDS.find((card) => card.id === cardId);
 }
 
-export type DeckId = typeof CLASSIC_DECK_ID | 'first-impressions' | 'among-friends' | 'after-hours' | 'what-if' | 'ask-boyfriend' | 'ask-girlfriend';
+export const DECK_IDS = [
+  CLASSIC_DECK_ID, 'first-impressions', 'among-friends', 'after-hours',
+  'what-if', 'ask-boyfriend', 'ask-girlfriend', 'family-album', 'travel-companions',
+] as const;
+export type DeckId = (typeof DECK_IDS)[number];
 export interface Deck {
   id: DeckId;
   title: Record<Language,string>;
@@ -555,6 +559,76 @@ const GIRLFRIEND = makeCards('askher-', [
   ["Birlikte daha çok hatırlamak mı, daha çok yeni şey yaşamak mı istersin; şu sıralar niye?","Right now, would you rather revisit more memories together or make new ones, and why?"],
   ["Bu sohbeti kapatırken birbirimizden yapmasını isteyeceğimiz şey değil, birbirimize teşekkür edeceğimiz şey ne olurdu?","As we end this conversation, what could we thank each other for instead of asking for anything?"]
 ]);
+const FAMILY_ALBUM = makeCards('family-', [
+  ["Eski aile fotoğraflarında en komik ayrıntı hangisi?", "What is the funniest detail in an old family photo?"],
+  ["Evde birinin ayak sesinden kim olduğunu anlayabilir miydin?", "Could you tell who was coming by their footsteps at home?"],
+  ["Aile soframızın en çok duyulan cümlesi ne?", "What sentence comes up most often around our family table?"],
+  ["Çocukken evde hangi işi yapmayı bir oyun gibi görürdün?", "What chore felt like a game when you were a child?"],
+  ["Aileden birinin hangi tarifini öğrenmek isterdin?", "Whose recipe in the family would you like to learn?"],
+  ["Çocukluk evini tek bir kokuyla anlatsan hangisini seçerdin?", "What one smell would you use to describe your childhood home?"],
+  ["Evde hangi eşyanın bütün aileyi tanıdığını söyleyebiliriz?", "Which object at home has been around long enough to know us all?"],
+  ["Bir aile gezisinin en çok anlatılan aksiliği neydi?", "Which mishap from a family trip gets retold the most?"],
+  ["Ailede kim bir hikâyeyi her anlatışında yeni bir ayrıntı ekler?", "Who adds a new detail every time they tell a story?"],
+  ["Çocukken bir bayramın başladığını sana ne haber verirdi?", "What made a holiday feel like it had officially begun as a child?"],
+  ["Bir aile fotoğrafını yeniden çeksek hangisini canlandırırdın?", "Which family photo would you choose to recreate?"],
+  ["Büyüdüğünü ilk ne zaman aileden birinin davranışında fark ettin?", "When did the way someone in the family treated you first make you feel grown up?"],
+  ["Evde kendini rahat hissettiğin köşe neresiydi?", "Where was your favorite spot to feel at ease at home?"],
+  ["Aileden sana geçtiğini fark ettiğin güzel bir alışkanlık ne?", "What good habit have you noticed you picked up from family?"],
+  ["Küçükken bir aile büyüğüne neyi sormak isterdin?", "What would you have liked to ask an older relative as a child?"],
+  ["Sonradan anlamını fark ettiğin sıradan bir aile anı hangisi?", "Which ordinary family moment became meaningful to you later?"],
+  ["Bir aile buluşmasında daha çok hangi konuyu konuşmak isterdin?", "What would you like us to talk about more at family gatherings?"],
+  ["Zor bir günde aileden kimin hangi küçük davranışı aklında kaldı?", "What small gesture from a family member stayed with you after a hard day?"],
+  ["Ailemizde en doğal şekilde yardım istemeyi kimden öğrendin?", "Who in the family taught you how to ask for help naturally?"],
+  ["Aile içinde sana verilen hangi tavsiyeyi yıllar sonra anladın?", "What piece of family advice made sense only years later?"],
+  ["Ailede kimin çocukluğundan bir günü görmek isterdin?", "Whose childhood would you like to see for a day?"],
+  ["Ailece yeniden vakit ayırmak istediğin sıradan bir etkinlik ne?", "What ordinary activity would you like us to make time for again as a family?"],
+  ["Bir aile hikâyesini gelecek kuşağa anlatacak olsan hangisini seçerdin?", "Which family story would you pass on to the next generation?"],
+  ["Ailende her kuşağın farklı anladığı bir değer hangisi?", "What value does each generation in your family understand differently?"],
+  ["Aileden sana kalan hangi alışkanlığı kendi hayatına göre değiştirdin?", "Which family habit have you adapted to suit your own life?"],
+  ["Aile içinde anlaşmazlık olduğunda yeniden konuşmayı ne kolaylaştırır?", "What makes it easier to talk again after a family disagreement?"],
+  ["Bir yakınına daha önce söylemediğin ne için teşekkür ederdin?", "What would you thank a relative for that you have never mentioned before?"],
+  ["Ailede herkesin sözünü tamamlayabildiği bir sohbet nasıl olurdu?", "What would a family conversation look like if everyone could finish their thoughts?"],
+  ["Bir aile geleneğini daha çok kişiye yer açacak şekilde nasıl değiştirirdin?", "How would you change a family tradition to make room for more people?"],
+  ["Aileden aldığın hangi desteği sen de bir başkasına vermek istersin?", "What support you received from family would you like to offer someone else?"],
+  ["Sence ailede birine alan tanımak günlük hayatta nasıl görünür?", "What does giving a relative space look like in everyday life?"],
+  ["İleride aile buluşmalarımızdan en çok hangi duyguyu hatırlamak istersin?", "What feeling would you most like to remember from our family gatherings years from now?"],
+  ["Bugünden başlayarak aileye katabileceğin küçük bir gelenek ne?", "What small family tradition could you start today?"],
+]);
+const TRAVEL_COMPANIONS = makeCards('travel-', [
+  ["Bir yolculuğun ilk saati için hangi şarkıyı seçerdin?", "What song would you pick for the first hour of a trip?"],
+  ["Trende cam kenarında olsan dışarıda en çok neyi izlerdin?", "What would you look out for from a train window seat?"],
+  ["Bir mola yerinde herkes için hangi atıştırmalığı alırsın?", "What snack would you buy for everyone at a rest stop?"],
+  ["Bir yere varınca önce pazarını mı, sahilini mi, ara sokaklarını mı gezersin?", "When you arrive somewhere, would you explore its market, waterfront, or side streets first?"],
+  ["Haritada sadece adına bakarak hangi yerde dururdun?", "Where would you stop based only on its name on a map?"],
+  ["Yanına aldığın en beklenmedik işe yarayan eşya neydi?", "What is the most unexpectedly useful thing you have packed?"],
+  ["Birlikte çıkacağımız bir gezinin fotoğraf albümüne ne ad verirdin?", "What would you call the photo album from a trip we took together?"],
+  ["Bir şehirde tek öğünün olsa ne ararsın?", "If you had time for only one meal in a city, what would you look for?"],
+  ["Bir yerin tabelalarından mı, seslerinden mi daha çok şey öğrenirsin?", "Do you learn more about a place from its signs or its sounds?"],
+  ["Bir günlüğüne hangi ulaşım aracını denemek isterdin?", "What form of transport would you like to try for a day?"],
+  ["Hava bozduğunda geziyi kurtaracak planın ne?", "What is your backup plan when the weather spoils an outing?"],
+  ["Bir yolculuğu hatırladığında önce kim aklına geliyor?", "Who comes to mind first when you remember a trip?"],
+  ["Bir yeri sevdiğini ilk hangi küçük ayrıntıdan anlarsın?", "What small detail first tells you that you like a place?"],
+  ["Gezide plan yapmayı mı, planı birine bırakmayı mı daha rahat bulursun?", "On a trip, are you more comfortable making plans or letting someone else handle them?"],
+  ["Bir yabancının yolculuğunu kolaylaştırdığı bir anı hatırlıyor musun?", "Do you remember a time a stranger made your journey easier?"],
+  ["Bir yol arkadaşının gününü güzelleştirmek için ne yaparsın?", "What do you do to make a travel companion’s day better?"],
+  ["Gittiğin bir yerde gördüğün hangi alışkanlığı eve taşımak isterdin?", "What habit from a place you visited would you like to bring home?"],
+  ["Kaybolduğunda yardımı en rahat nasıl istersin?", "How do you feel most comfortable asking for directions when you get lost?"],
+  ["Bir yolculuğu planlarken kendine ne kadar boş zaman bırakırsın?", "How much unplanned time do you leave yourself on a trip?"],
+  ["Bir gezide herkesten ayrı bir saat geçirecek olsan ne yapardın?", "What would you do with an hour away from the group on a trip?"],
+  ["Bir yere dönmek istemene mekân mı, oradaki insanlar mı daha çok neden olur?", "What makes you want to return more, the place itself or the people you met there?"],
+  ["Şu an bir yere gitmekten çok nasıl bir gün geçirmeye ihtiyacın var?", "What kind of day do you need right now, wherever you spend it?"],
+  ["Bir yolculuk evin hakkında sana neyi yeniden fark ettirdi?", "What did a trip help you notice again about home?"],
+  ["Grupta herkesin farklı bir şey istediği bir günde nasıl ortak karar alırsın?", "How would you make a group decision on a day when everyone wants something different?"],
+  ["Uzun bir yol sana düşünmek için hangi konuyu açar?", "What does a long journey give you space to think about?"],
+  ["Bir yere turist gibi görünme kaygısı olmadan gitsen neyi farklı yapardın?", "What would you do differently somewhere if you did not mind looking like a tourist?"],
+  ["Bir mekânı iyi tanıdığını söylemek için orada neler yaşamış olman gerekir?", "What would you need to experience before saying you know a place well?"],
+  ["Bir yol arkadaşının sınırlarını daha baştan nasıl öğrenmek istersin?", "How would you like to learn a travel companion’s limits before setting out?"],
+  ["Bir geziyi güzel yapan anları nasıl olup da planın dışına çıkarıyoruz?", "Why do the best moments of a trip often happen outside the plan?"],
+  ["Bir yerden giderken ardında hangi küçük iyiliği bırakmak isterdin?", "What small kindness would you like to leave behind when you go?"],
+  ["Bir yolculuktan önceki kendine, döndükten sonra ne söylemek isterdin?", "What would you tell your pre-trip self after coming home?"],
+  ["Bir yere bir daha gidemeyeceğini bilsen orada bir günü nasıl geçirirdin?", "How would you spend a day somewhere if you knew you could never return?"],
+  ["Bu yolculuk bitince eve hangi hikâyeyi götürmek isterdin?", "What story would you like to take home when this trip ends?"],
+]);
 export const DECKS: Record<DeckId, Deck> = {
   [CLASSIC_DECK_ID]: {id:CLASSIC_DECK_ID,title:{tr:'Klasik Deste',en:'Classic Deck'},description:{tr:'Hafif başlar, derine iner.',en:'Starts light, goes deeper.'},tint:'#F4CED7',cards:CLASSIC_CARDS},
   'first-impressions': {id:'first-impressions',title:{tr:'İlk Tanışma',en:'First Impressions'},description:{tr:'Yeni tanıştıklarınla buzları kır.',en:'Break the ice with someone new.'},tint:'#F6E6B6',cards:FIRST},
@@ -563,8 +637,21 @@ export const DECKS: Record<DeckId, Deck> = {
   'what-if': {id:'what-if',title:{tr:'Ya Öyle Olsaydı?',en:'What If?'},description:{tr:'Bir ihtimal hayal et. Seçiminin hikâyesini anlat.',en:'Imagine a different possibility and tell the story behind your choice.'},tint:'#DDE8F4',cards:WHAT_IF},
   'ask-boyfriend': {id:'ask-boyfriend',title:{tr:'Erkek Arkadaşına Sor',en:'Ask Your Boyfriend'},description:{tr:'Ortak anılardan başlayıp destek, alan ve geleceği konuşun.',en:'Start with shared memories, then talk about support, space, and the future.'},tint:'#E5DFEF',cards:BOYFRIEND,couple:true},
   'ask-girlfriend': {id:'ask-girlfriend',title:{tr:'Kız Arkadaşına Sor',en:'Ask Your Girlfriend'},description:{tr:'Küçük sürprizlerden başlayıp birbirinizi nasıl duyduğunuzu keşfedin.',en:'Start with little surprises, then explore what helps you feel heard.'},tint:'#F2DAD5',cards:GIRLFRIEND,couple:true},
+  'family-album': {
+    id: 'family-album',
+    title: {tr:'Aile Albümü',en:'Family Album'},
+    description: {tr:'Aile anılarından bugüne uzanan bir sohbet.',en:'A conversation from shared family memories to the present.'},
+    tint: '#F3DFCB',
+    cards: FAMILY_ALBUM,
+  },
+  'travel-companions': {
+    id: 'travel-companions',
+    title: {tr:'Yol Arkadaşları',en:'Travel Companions'},
+    description: {tr:'Yolculukların küçük ayrıntılarını ve büyük hikâyelerini paylaş.',en:'Share the small details and big stories from your travels.'},
+    tint: '#D8EBE8',
+    cards: TRAVEL_COMPANIONS,
+  },
 };
-export const DECK_IDS = [CLASSIC_DECK_ID,'first-impressions','among-friends','after-hours','what-if','ask-boyfriend','ask-girlfriend'] as const;
 const ALL_CARDS = DECK_IDS.flatMap(id=>DECKS[id].cards);
 export function isDeckId(value: unknown): value is DeckId { return typeof value === 'string' && DECK_IDS.some(id=>id===value); }
 export function deckForCard(id: string): Deck | undefined { return DECK_IDS.map(key=>DECKS[key]).find(deck=>deck.cards.some(card=>card.id===id)); }
