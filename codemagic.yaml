@@ -34,7 +34,7 @@ workflows:
           sys.exit("Required simulator unavailable: " + sys.argv[1])
           ' "$device_pattern")
             xcrun simctl bootstatus "$simulator_id" -b
-            xcrun simctl status_bar "$simulator_id" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+            xcrun simctl status_bar "$simulator_id" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
             xcrun simctl install "$simulator_id" build/ios/Build/Products/Debug-iphonesimulator/App.app
             xcrun simctl launch "$simulator_id" com.thirtythreedeep.app -AppleLanguages '(en-US)' -AppleLocale en_US
             sleep 5
