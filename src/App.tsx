@@ -2,7 +2,11 @@ import { translate, localizedText } from './i18n/locales';
 import { useEffect, useRef, useState } from 'react';
 import { BottomNav, type MainTab } from './components/BottomNav';
 import { TopBar } from './components/TopBar';
-import { CLASSIC_CARDS, CLASSIC_DECK_ID, DECK_IDS, DECKS, FOLLOW_UPS, getCardById, type QuestionCard, type DeckId, type Language } from './data/cards';
+import { CLASSIC_CARDS, CLASSIC_DECK_ID, DECK_IDS, DECKS, FOLLOW_UPS, deckForCard, getCardById, type QuestionCard, type DeckId, type Language } from './data/cards';
+import { ArrowLeft, LockKeyhole, Sparkles } from 'lucide-react';
+import { freeCardCount, store, usesAppleStore } from './game/premium';
+import { PremiumScreen } from './screens/PremiumScreen';
+import { stories } from './game/stories';
 import {
   createNewSession,
   formatCardCounter,
@@ -77,6 +81,53 @@ export default function App() {
     setSessions(prev => ({...prev, [deckId]: typeof next === 'function' ? next(prev[deckId]) : next}));
   };
   const [screen, setScreen] = useState<Screen>('home');
+  const [showPremium, setShowPremium] = useState(false);
+  const [expiresAt, setExpiresAt] = useState(0);
+  const premium = expiresAt > Date.now();
+  useEffect(() => {
+    if (!premium) return;
+    let timer: number;
+    const checkExpiry = () => {
+      const remaining = expiresAt - Date.now();
+      if (remaining <= 0) {
+        setExpiresAt(0);
+        return;
+      }
+      timer = window.setTimeout(checkExpiry, Math.min(remaining + 1, 2_147_483_647));
+    };
+    checkExpiry();
+    return () => window.clearTimeout(timer);
+  }, [premium, expiresAt]);
+  useEffect(() => {
+    if (!usesAppleStore) return;
+    let current = true;
+    const refresh = () => {
+      if (document.visibilityState === 'hidden') return;
+      void store.entitlement().then(({ expiresAt }) => {
+        if (current) setExpiresAt(expiresAt);
+      }).catch(() => {});
+    };
+    const listener = store.addListener('entitlementChanged', ({ expiresAt }) => {
+      if (current) setExpiresAt(expiresAt);
+    });
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      current = false;
+      document.removeEventListener('visibilitychange', refresh);
+      void listener.then(handle => handle.remove()).catch(() => {});
+    };
+  }, []);
+  const previewCount = freeCardCount(deckId, deck.cards.length);
+  const visibleSavedCards = premium ? savedCardIds : savedCardIds.filter(id => {
+    const savedDeck = deckForCard(id);
+    return savedDeck && savedDeck.cards.slice(0, freeCardCount(savedDeck.id, savedDeck.cards.length)).some(card => card.id === id);
+  });
+  const premiumButton = (
+    <button type="button" onClick={() => setShowPremium(true)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[#f8dce5] px-2 text-xs font-extrabold text-[#842045]">
+      <Sparkles aria-hidden="true" className="size-3.5" /> Premium
+    </button>
+  );
   const [detailReturnTab, setDetailReturnTab] = useState<MainTab>('home');
   const [cardDirection, setCardDirection] = useState<1 | -1>(1);
   const lastCardChange = useRef(0);
@@ -240,7 +291,7 @@ export default function App() {
   useEffect(() => {
     try { if(continuation) window.localStorage.setItem(FOLLOW_KEY,JSON.stringify(continuation)); else window.localStorage.removeItem(FOLLOW_KEY); } catch {}
   }, [continuation]);
-  useEffect(() => { if(followsNow && followDialog.current && !followDialog.current.open) followDialog.current.showModal(); }, [followsNow]);
+  useEffect(() => { if(!showPremium && followsNow && followDialog.current && !followDialog.current.open) followDialog.current.showModal(); }, [followsNow, showPremium]);
   const finishFollow = () => setContinuation(f => f ? {...f,done:true} : f);
   const openShare = (card: QuestionCard) => {
     setShareCard(card);setShareFile(null);setShareImage('');setShareNote('');
@@ -270,10 +321,31 @@ export default function App() {
   return (
     <div className="flex h-[100dvh] w-full justify-center overflow-hidden bg-cream sm:bg-cream-desk">
       <div className="relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-cream pt-[env(safe-area-inset-top,0px)] sm:border-x sm:border-hairline">
-        {screen === 'choose-route' ? (
+        {showPremium ? (
+          <>
+            <TopBar language={language} onChangeLanguage={setLanguage} backButton={{ label: t.detail.backLabel, onClick: () => setShowPremium(false) }} />
+            <PremiumScreen language={language} active={premium} onEntitlement={setExpiresAt} />
+          </>
+        ) : screen === 'choose-route' ? (
           <ChooseConversation story={routeStory} language={language} onChangeLanguage={setLanguage} onExit={()=>setScreen('stories')} />
         ) : screen==='guess'||screen==='table'||screen==='stories' ? (
           <ExtraMode key={screen} mode={screen} language={language} onChangeLanguage={setLanguage} onExit={()=>setScreen('explore')} onPickStory={(story)=>{setRouteStory(story);setScreen('choose-route');}} />
+        ) : screen === 'play' && !quick && !premium && activeSession.currentIndex >= previewCount ? (
+          <>
+            <TopBar language={language} onChangeLanguage={setLanguage} backButton={{ label: t.detail.backLabel, onClick: handleExitPlay }} />
+            <main className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-6 pb-6">
+              <section className="w-full rounded-[28px] border border-[#efc5d2] bg-[#fff0f4] p-6 text-center">
+                <LockKeyhole aria-hidden="true" className="mx-auto size-7 text-cherry" />
+                <p className="mt-3 text-sm font-semibold text-cherry">{deck.title[language]} · {formatCardCounter(activeSession.currentIndex)}</p>
+                <h1 className="mt-1 text-2xl font-extrabold">{translate(language, 'Sohbete devam et', 'Keep the conversation going')}</h1>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{translate(language, 'İlk 6 kart ücretsiz. Kalan kartları Premium ile aç, kaldığın yerden devam et.', 'The first 6 cards are free. Unlock the rest with Premium and pick up where you left off.')}</p>
+                <button type="button" className="mt-4 min-h-11 w-full rounded-xl bg-cherry px-4 font-bold text-white" onClick={() => setShowPremium(true)}>Premium</button>
+                {activeSession.currentIndex === previewCount && <button type="button" className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-cherry" onClick={handlePreviousCard}>
+                  <ArrowLeft aria-hidden="true" className="size-4" />{translate(language, 'Önceki kart', 'Previous card')}
+                </button>}
+              </section>
+            </main>
+          </>
         ) : screen === 'play' ? (
           <PlayScreen
             card={activeCard}
@@ -309,6 +381,7 @@ export default function App() {
             <TopBar
               language={language}
               onChangeLanguage={setLanguage}
+              centerContent={premiumButton}
               backButton={{
                 label: t.detail.backLabel,
                 onClick: () => setScreen(detailReturnTab),
@@ -319,6 +392,7 @@ export default function App() {
               deck={deck}
               language={language}
               onStartQuick={deckId===CLASSIC_DECK_ID?handleStartQuick:undefined}
+              previewCount={premium ? undefined : previewCount}
               resumableCounter={resumableCounter}
               onStartNewGame={handleRequestNewGame}
               onResumeGame={handleResumeGame}
@@ -330,6 +404,7 @@ export default function App() {
               language={language}
               onChangeLanguage={setLanguage}
               onBrandClick={() => setScreen('home')}
+              centerContent={premiumButton}
             />
 
             {screen === 'home' ? (
@@ -352,11 +427,12 @@ export default function App() {
               />
             ) : (
               <SavedScreen
-                savedCardIds={savedCardIds}
+                savedCardIds={visibleSavedCards}
                 language={language}
                 t={t}
                 onRemoveCard={handleRemoveSavedCard}
                 onOpenDeck={() => handleOpenDeckDetail('saved')}
+                onOpenPremium={visibleSavedCards.length < savedCardIds.length ? () => setShowPremium(true) : undefined}
               />
             )}
 
@@ -365,7 +441,7 @@ export default function App() {
                 language={language}
                 activeTab={screen}
                 onSelectTab={setScreen}
-                savedCount={savedCardIds.length}
+                savedCount={visibleSavedCards.length}
                 t={t}
               />
             ) : null}
@@ -450,51 +526,35 @@ function makeShareImage(question:string, language:Language):HTMLCanvasElement {
 type RoutePair = Readonly<Record<Language,string>>;
 type BranchChoice = 0 | 1;
 const pair = (tr:string,en:string):RoutePair=>localizedText(tr,en);
-const ROUTE_VARIANTS = [
-  {story: pair('Buluşma yeri kapalı. Biriniz “Burada kalalım”, diğeriniz “Başka yere gidelim” desin. İkiniz de birer gerekçe uydurun.','Your meeting spot is closed. One of you says “Let’s stay here,” the other “Let’s go somewhere else.” Make up one reason each.'), deep: pair('Bir yeri özel yapanın mekân değil, yanındakiler olduğunu en çok ne zaman fark edersin?','When do you notice most that it’s the company, not the place, that makes somewhere special?')},
-  {story: pair('Bir misafir akşamın tek kuralını bilmiyor. Biriniz ev sahibi, diğeriniz misafir olsun. İlk cümlenizi kendi gözünüzden söyleyin.','A guest doesn’t know the evening’s one rule. Play the host and the guest. Each say the first thing you’d say from that side.'), deep: pair('Bir kural ne zaman insanlara alan açar, ne zaman onları sıkıştırır?','When does a rule give people room, and when does it box them in?')},
-  {story: pair('Rehber sizi çoğu kişinin fark etmeden geçtiği küçük bir avluya götürüyor. Biriniz rehber olup orayı neden seçtiğini söylesin; diğeriniz ilk neyi fark ettiğini anlatsın.','The guide takes you to a tiny courtyard most people walk past. One of you plays the guide and explains the choice; the other says what they noticed first.'), deep: pair('Birinin önerisine açık olmakla kararı ona bırakmak arasındaki çizgi senin için nerede?','Where’s the line for you between being open to someone’s suggestion and letting them decide for you?')},
-  {story: pair('Bir köşeden müzik geliyor, diğerinde sıcak bir ışık var. Biriniz müziğe, diğeriniz ışığa doğru gitmek istiyor. İkiniz de nedenini anlatın.','There’s music around one corner and warm light around the other. One of you wants to follow the music, the other the light. Why?'), deep: pair('Bir grupla karar verirken fikrini değiştirmeyi sana ne kolaylaştırır?','What makes it easier for you to change your mind when deciding with a group?')},
-] as const;
-const ROUTE_FIRST = [pair('Planlı','Planned'),pair('Spontane','Spontaneous')] as const;
-const ROUTE_SECOND = [[pair('Mekân','The place'),pair('Kural','The rule')],[pair('Rehberi takip et','Follow their lead'),pair('Kendi yolunu çiz','Find your own way')]] as const;
-
-const TRAIN_FIRST=[pair('Trene bin','Board the train'),pair('Peronda kal','Stay on the platform')] as const;
-const TRAIN_SECOND=[[pair('Zarfı teslim et','Deliver the letter'),pair('Pencereden izle','Watch from the window')],[pair('Telefonu aç','Answer the phone'),pair('Çıkışa yürü','Walk to the exit')]] as const;
-const TRAIN_VARIANTS=[
-  {story:pair('Zarfı uzattığınız kişi kendi el yazısını tanıyor ama mektubu yıllardır görmemiş. Okumadan önce “Biraz burada oturur musunuz?” diyor.','The person recognizes their own handwriting but hasn’t seen the letter in years. Before opening it they ask, “Will you sit here with me a minute?”'),deep:pair('Birine eşlik etmek için hikâyesini bilmek gerekir mi?','Do you need to know someone’s story to be there for them?'),end:pair('Kompartımandan inerken birlikte geçirdiğiniz o sessiz dakikadan geriye ne kalsın isterdiniz?','As you leave the carriage, what would you want to remember about the quiet minute you shared?')},
-  {story:pair('Tren yavaşlıyor. Pencerede hareket eden görüntüler değil, bir evin balkonunda sabit duran iki sandalye dikkatinizi çekiyor.','The train slows down. What catches your eye isn’t the moving scenery, but two chairs sitting still on a balcony.'),deep:pair('Hayatın hızlandığında hangi küçük şey sana burada olduğunu hatırlatır?','When life speeds up, what small thing brings you back to the present?'),end:pair('Sabah hatırlamak için biletin arkasına hangi ayrıntıyı yazardınız?','What detail would you write on the back of the ticket to remember in the morning?')},
-  {story:pair('Arayan kişi istasyonu tarif etmenizi istiyor. Yıllar önce orada beklemiş ve tarifinizle bir anıyı tamamlamaya çalışıyor.','The caller asks you to describe the station. They waited there years ago and are using your description to fill in a memory.'),deep:pair('İki kişinin aynı yeri farklı hatırlaması sana ne düşündürür?','What does it make you think when two people remember the same place differently?'),end:pair('Telefon kapanmadan önce o kişiye istasyonla ilgili tek bir ayrıntı daha verseniz, ne söylerdiniz?','Before hanging up, what one more detail about the station would you tell them?')},
-  {story:pair('Çıkışta gece çorbacısı hâlâ açık. Kapıda “Bugünlük bu kadar” yazıyor ama içeride iki kişilik yer var.','The late-night soup shop by the exit is still lit. The door says “That’s it for today,” but there’s room for two inside.'),deep:pair('Başta hayal kırıklığı gibi gelen bir değişiklik sana en son ne zaman iyi bir şey açtı?','When did a change that first felt disappointing last open up something good for you?'),end:pair('O gece evin yolunu bulmak yerine sana iyi gelen şeyi bulmuş olsan, o ne olurdu?','If that night you found something good for you rather than finding your way home, what would it be?')}
-];
-
 function ChooseConversation({language,onChangeLanguage,onExit,story}:{language:Language;onChangeLanguage:(value:Language)=>void;onExit:()=>void;story:"evening"|"train"}) {
   const [at,setAt]=useState(0);
   const [first,setFirst]=useState<BranchChoice>(0);
   const [second,setSecond]=useState<BranchChoice>(0);
-  const [countdown,setCountdown]=useState<number|null>(null);
   const main=useRef<HTMLElement>(null);
-  const train=story==="train";
-  const firstOptions=train?TRAIN_FIRST:ROUTE_FIRST;
-  const secondOptions=train?TRAIN_SECOND:ROUTE_SECOND;
-  const variant=(train?TRAIN_VARIANTS:ROUTE_VARIANTS)[first*2+second];
-  const chosen = at===1 || at===3;
-  const options=at===1 ? firstOptions : secondOptions[first];
+  const narrative = stories[story];
+  const branch = narrative.branches[first];
+  const ending = branch.outcomes[second];
+  const firstOptions = narrative.branches.map(entry => entry.choice);
+  const options = at === 1 ? firstOptions : branch.outcomes.map(entry => entry.choice);
+  const chosen = at === 1 || at === 3;
   const step=at+1;
-  const go=(index:number)=>{setCountdown(null);setAt(index);};
-  useEffect(()=>{if(countdown===null || countdown<=0 || at!==0)return; const alarm=window.setTimeout(()=>setCountdown(countdown-1),1000);return ()=>window.clearTimeout(alarm);},[countdown,at]);
+  const go=(index:number)=>setAt(index);
   useEffect(()=>{main.current?.scrollTo({top:0});},[at]);
   const choice=(value:BranchChoice)=>{
     if(at===1){if(first!==value)setSecond(0);setFirst(value);go(2);}
     else if(at===3){setSecond(value);go(4);}
   };
-  const labels=train?[pair('Son Tren','The Last Train'),pair('Peronda karar','A platform decision'),pair('İki Kişi, Tek Plan','Two People, One Plan'),pair('Bir seçim daha','One more choice'),pair('Hikâyenin Ters Yüzü','The Other Side of the Story'),pair('Biraz derine in','Go a little deeper'),pair('Son durak','Last stop')]:[pair('Aynı Anda','At the Same Time'),pair('Akşam nasıl başlasın?','How should the evening start?'),pair('İki Kişi, Tek Plan','Two People, One Plan'),first===0?pair('Neyi öne çıkaralım?','What should take the lead?'):pair('Yol ayrımı','A Fork in the Road'),pair('Hikâyenin Ters Yüzü','The Other Side of the Story'),pair('Biraz derine in','Go a little deeper'),pair('Burada kalsın','One Thing to Keep')];
-  const text=train?[pair('İki gönüllü aynı anda cevaplasın: Hayalî bir gece yolculuğunda çantanızda mutlaka ne olurdu?','Two volunteers answer at the same time: What would you always pack for an imaginary overnight trip?'),pair('Son tren geliyor. Nereye gittiğini biliyorsunuz ama bu gece illa orada olmanız gerekmiyor. Ne yaparsınız?','The last train is coming. You know where it goes, but you don’t have to be there tonight. What do you do?'),first===0?pair('Biriniz bir koltuk seçsin, diğeriniz koltukta bulduğunuz zarfın üstündeki tek kelimeyi uydursun.','One person picks a seat. The other invents the one word written on the letter you find there.'):pair('Biriniz perondan duyulan bir ses seçsin, diğeriniz nereden geldiğini hayal etsin.','One person chooses a sound on the platform. The other imagines where it comes from.'),first===0?pair('Zarfın sahibi bir sonraki vagonda olabilir. Ne yapmak istersiniz?','The letter’s owner might be in the next carriage. What do you want to do?'):pair('Duvar telefonu çalıyor, çıkış kapısı hâlâ açık. Neyi seçersiniz?','A wall phone is ringing and the exit is still open. Which do you choose?'),variant.story,variant.deep,TRAIN_VARIANTS[first*2+second].end]:[pair('İki gönüllü seçin. 3, 2, 1… Aynı anda tek kelimeyle söyleyin: Güzel bir akşamın tek şartı ne? Sonra nedenini anlatın.','Pick two volunteers. Count down from three, then answer at the same time in one word: What makes a great evening? Tell each other why.'),pair('Önceden bir plan mı yapalım, yoksa nereye varacağını yolda mı görelim?','Shall we make a plan, or see where the evening takes us?'),first===0?pair('Biriniz buluşma yerini seçsin. Diğeriniz o akşamın tek kuralını eklesin. İlk seçimi değiştirmek yok.','One of you picks where to meet. The other adds one rule for the evening. Keep the first choice.'):pair('Biriniz kapıdan çıkınca ne tarafa yürüyeceğinizi seçsin. Diğeriniz yol üstünde sizi neyin durduracağını söylesin.','One of you picks which way to walk when you step outside. The other decides what would make you stop along the way.'),first===0?pair('Bu hikâyeyi mekân mı şekillendirsin, koyduğunuz kural mı?','Should the place shape this story, or should your rule?'):pair('Bir yabancı “Mahallenin en güzel köşesini göstereyim” diyor. Ne yaparsınız?','A stranger says “Want to see the best spot in the neighborhood?” What do you do?'),variant.story,variant.deep,pair('Bu hayalî akşamdan gerçek hayata tek bir fikir taşısan hangisi olurdu?','If you could bring one idea from this imaginary evening into real life, what would you take?')];
+  const labels = [
+    narrative.title, pair('İlk seçim','First choice'), firstOptions[first],
+    pair('İkinci seçim','Second choice'), ending.choice,
+    pair('Sohbet kartı','Conversation card'), pair('Hikâyenin sonu','Story ending'),
+  ];
+  const text = [narrative.intro, narrative.firstPrompt, branch.scene, branch.prompt, ending.scene, ending.question, ending.ending];
   const cherry='min-h-11 rounded-xl bg-cherry px-3 py-2 text-sm font-bold text-white';
   const soft='min-h-11 rounded-xl border border-hairline bg-cream-card px-3 py-2 text-sm font-bold text-ink';
   const restart=()=>{setFirst(0);setSecond(0);go(0);};
   return <div className="flex h-full min-h-0 flex-col bg-cream">
-    <TopBar language={language} onChangeLanguage={onChangeLanguage} backButton={{label:translate(language, 'Hikâyelere dön', 'Back to stories'),onClick:onExit}} centerContent={<span className="text-center text-[13px] font-extrabold text-ink">{train?(translate(language, 'Son Tren', 'The Last Train')):(translate(language, 'Sohbeti Sen Seç', 'Choose the Conversation'))}</span>}/>
+    <TopBar language={language} onChangeLanguage={onChangeLanguage} backButton={{label:translate(language, 'Hikâyelere dön', 'Back to stories'),onClick:onExit}} centerContent={<span className="text-center text-[13px] font-extrabold text-ink">{narrative.title[language]}</span>}/>
     {at<7?<>
       <div className="shrink-0 px-5 pb-1">
         <p data-testid="route-counter" className="mb-1 text-right text-xs font-bold tabular-nums text-cherry" aria-live="polite">{'0'+step}/07</p>
@@ -502,13 +562,10 @@ function ChooseConversation({language,onChangeLanguage,onExit,story}:{language:L
       </div>
       <main ref={main} className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <article aria-live="polite" className="mx-auto w-full max-w-[365px] rounded-[26px] border border-hairline bg-cream-card p-5 text-ink">
-          {at>=2 && <p className="mb-3 text-xs font-bold text-cherry" data-testid="route-path">{firstOptions[first][language]}{at>=4?' · '+secondOptions[first][second][language]:''}</p>}
+          {at>=2 && <p className="mb-3 text-xs font-bold text-cherry" data-testid="route-path">{firstOptions[first][language]}{at>=4?' · '+ending.choice[language]:''}</p>}
           <h1 className="text-xl font-extrabold leading-tight">{labels[at][language]}</h1>
           <p data-testid="route-question" className="mt-3 text-[18px] font-semibold leading-snug">{text[at][language]}</p>
-          {at===0 && <div className="mt-4">
-            <p className="mb-3 text-xs text-ink-muted">{translate(language, 'İsteyen cevap verir, isteyen pas geçer. Ses kaydedilmez.', 'Answer if you want to, or pass. No audio is recorded.')}</p>
-            {countdown===null ? <button type="button" className={soft} onClick={()=>setCountdown(3)}>{translate(language, '3-2-1’i başlat', 'Start countdown')}</button> : <p role="status" className="text-xl font-extrabold text-cherry">{countdown>0?countdown:(translate(language, 'Şimdi!', 'Go!'))}</p>}
-          </div>}
+          {at===0 && <p className="mt-4 text-xs text-ink-muted">{translate(language, 'İsteyen cevap verir, isteyen pas geçer. Ses kaydedilmez.', 'Answer if you want to, or pass. No audio is recorded.')}</p>}
         </article>
       </main>
       <footer className="shrink-0 px-5 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -522,7 +579,7 @@ function ChooseConversation({language,onChangeLanguage,onExit,story}:{language:L
         </div>}
       </footer>
     </>:<main className="no-scrollbar flex min-h-0 flex-1 flex-col justify-center gap-4 overflow-y-auto px-6 py-5 text-ink">
-      <p className="text-xs font-extrabold text-cherry">07/07 · {firstOptions[first][language]} · {secondOptions[first][second][language]}</p>
+      <p className="text-xs font-extrabold text-cherry">07/07 · {firstOptions[first][language]} · {ending.choice[language]}</p>
       <h1 className="text-2xl font-extrabold">{translate(language, 'Bu yol burada bitti.', 'You reached the end of this route.')}</h1>
       <p className="text-sm text-ink-muted">{translate(language, 'Hikâyeyi başka seçimlerle yeniden oynayabilirsiniz.', 'Play the story again with different choices.')}</p>
       <button type="button" className={cherry} onClick={restart}>{translate(language, 'Başka yol dene', 'Try another route')}</button>
@@ -585,8 +642,8 @@ function ExtraMode({mode,onPickStory,...props}:{mode:ExtraScreen;onPickStory:(st
  const finish=at===7;
  return <ModeShell {...props} title={title}>
  {mode==='stories'?<main className={shell}><h1 className="mb-2 text-2xl font-extrabold text-ink">{l('Hikâyeni seç','Choose your story')}</h1><p className="mb-4 text-sm text-ink-muted">{l('İki seçim, dört farklı yol.','Two choices, four different paths.')}</p><div className="grid gap-3">
- <button type="button" className={panel+' text-left'} onClick={()=>onPickStory('evening')}><span className={badge}>01 · {l('7 kart','7 cards')}</span><span className="block font-extrabold">{l('Plansız Bir Akşam','An Evening Without a Plan')}</span><span className="mt-1 block text-sm text-ink-muted">{l('Plan yapın ya da kapıyı açıp akşamın sizi götürdüğü yere gidin.','Make a plan or walk out the door and follow the evening wherever it goes.')}</span></button>
- <button type="button" className={panel+' text-left'} onClick={()=>onPickStory('train')}><span className={badge}>02 · {l('7 kart','7 cards')}</span><span className="block font-extrabold">{l('Son Tren','The Last Train')}</span><span className="mt-1 block text-sm text-ink-muted">{l('Son tren geliyor. Biner misiniz, peronda mı kalırsınız?','The last train is coming. Board it or stay on the platform?')}</span></button>
+ <button type="button" className={panel+' text-left'} onClick={()=>onPickStory('evening')}><span className={badge}>{l('7 kart','7 cards')}</span><span className="block font-extrabold">{stories.evening.title[language]}</span><span className="mt-1 block text-sm text-ink-muted">{l('Eski sinemanız bu gece kapanıyor. Son yarım saati nasıl geçirirsiniz?','Your old cinema closes tonight. How will you spend the last half hour?')}</span></button>
+ <button type="button" className={panel+' text-left'} onClick={()=>onPickStory('train')}><span className={badge}>{l('7 kart','7 cards')}</span><span className="block font-extrabold">{stories.train.title[language]}</span><span className="mt-1 block text-sm text-ink-muted">{l('Peronda eski bir fotoğraf buldunuz. Sahibini nerede ararsınız?','You found an old photo on the platform. Where will you look for its owner?')}</span></button>
  </div></main>:at<0?<main className={shell}><article className={panel}>
  <span className={badge}>{l('7 kart · Ücretsiz','7 cards · Free')}</span><h1 className="text-xl font-extrabold">{title}</h1>
  <p className="mt-2 text-sm text-ink-muted">{guessing?l('Telefonu tutan kişi kartı okur. Diğeri cevabı tahmin eder. Sonra gerçek cevabı sesli paylaşın ve rolleri değiştirin. Grupta her kartta iki gönüllü seçin. Puan yok, cevap kaydı yok.','The person holding the phone reads the card. Someone else guesses their answer. Then share the real answer aloud and swap roles. In a group, pick two volunteers per card. No score and no answers stored.'):l('Kişi sayısını ve sohbetin derinliğini seç. Sana uygun yedi kart hazırlayalım.','Choose a player count and depth for a seven-card round that fits your table.')}</p>

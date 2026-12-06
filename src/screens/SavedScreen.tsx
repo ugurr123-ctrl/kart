@@ -2,6 +2,7 @@ import { Bookmark, X } from 'lucide-react';
 import { deckForCard, getCardById, type Language } from '../data/cards';
 import type { TranslationBundle } from '../i18n/translations';
 import { SOFT_CHERRY } from '../theme/colors';
+import { translate } from '../i18n/locales';
 
 const russianCardForms: Record<Intl.LDMLPluralRule, string> = {
   zero: 'карточек',
@@ -19,6 +20,7 @@ interface SavedScreenProps {
   t: TranslationBundle;
   onRemoveCard: (cardId: string) => void;
   onOpenDeck: () => void;
+  onOpenPremium?: () => void;
 }
 
 export function SavedScreen({
@@ -27,6 +29,7 @@ export function SavedScreen({
   t,
   onRemoveCard,
   onOpenDeck,
+  onOpenPremium,
 }: SavedScreenProps) {
   const savedCards = savedCardIds
     .map((id) => getCardById(id))
@@ -50,6 +53,10 @@ export function SavedScreen({
           </span>
         ) : null}
       </header>
+
+      {onOpenPremium && <button type="button" onClick={onOpenPremium} className="mb-3 min-h-11 shrink-0 rounded-xl bg-powder-soft px-3 text-sm font-bold text-cherry">
+        {translate(language, 'Kaydettiğin Premium kartları aç', 'Unlock your saved Premium cards')}
+      </button>}
 
       {savedCards.length === 0 ? (
         <section className="my-auto flex flex-col items-center py-6 text-center">

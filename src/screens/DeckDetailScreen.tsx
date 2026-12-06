@@ -10,6 +10,7 @@ interface DeckDetailScreenProps {
   deck: Deck;
   language: Language;
   onStartQuick?: () => void;
+  previewCount?: number;
   resumableCounter: string | null;
   onStartNewGame: () => void;
   onResumeGame: () => void;
@@ -20,10 +21,12 @@ export function DeckDetailScreen({
   deck,
   language,
   onStartQuick,
+  previewCount,
   resumableCounter,
   onStartNewGame,
   onResumeGame,
 }: DeckDetailScreenProps) {
+  const hasPreview = previewCount !== undefined && previewCount < deck.cards.length;
   const playerMeta = (deck.couple ? translate(language, '2 kişi · 33 soru', '2 players · 33 questions') : translate(language, '2–8 kişi · 33 soru', '2–8 players · 33 questions'));
   return (
     <main className="flex min-h-0 flex-1 flex-col justify-between px-6 pt-1 pb-5">
@@ -36,6 +39,10 @@ export function DeckDetailScreen({
           <p className="mt-1 text-[13px] font-medium text-ink-muted">
             {playerMeta}
             {deck.id!==CLASSIC_DECK_ID ? <span className="mt-0.5 block">{deck.description[language]}</span> : null}
+          </p>
+          <p className="mt-2 rounded-full bg-powder-soft px-3 py-1 text-xs font-bold text-cherry">
+            {hasPreview ? translate(language, 'İlk 6 kart ücretsiz · 27 kart Premium', 'First 6 cards free · 27 Premium cards')
+              : previewCount !== undefined ? translate(language, 'Tamamen ücretsiz', 'Completely free') : translate(language, 'Tüm kartlar açık', 'All cards unlocked')}
           </p>
         </section>
 
@@ -106,7 +113,7 @@ export function DeckDetailScreen({
             onClick={onStartNewGame}
             className="inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-cherry px-6 text-[15px] font-semibold text-cream transition-colors duration-150 hover:bg-cherry-hover active:bg-cherry-pressed"
           >
-            <span>{translate(language, '33 kartla oyna', 'Play 33 cards')}</span>
+            <span>{hasPreview ? translate(language, 'Ücretsiz kartlarla başla', 'Start with free cards') : translate(language, '33 kartla oyna', 'Play 33 cards')}</span>
           </button>
         )}
         {onStartQuick && <button type="button" onClick={onStartQuick} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-hairline bg-cream-card px-4 text-sm font-bold text-cherry hover:bg-powder-soft">{translate(language, 'Hızlı Tur · 7 kart', 'Quick Round · 7 cards')}</button>}

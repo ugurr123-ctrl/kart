@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import StoreKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -40,5 +41,113 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                                           sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
         return config
+    }
+}
+
+class DeepBridgeViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(PremiumStorePlugin())
+    }
+}
+
+@objc(PremiumStorePlugin)
+class PremiumStorePlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "PremiumStorePlugin"
+    let jsName = "PremiumStore"
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "entitlement", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let productIDs = [
+        "com.thirtythreedeep.app.premium.monthly",
+        "com.thirtythreedeep.app.premium.yearly"
+    ]
+    private var updates: Task<Void, Never>?
+
+    override func load() {
+        updates = Task { [weak self] in
+            for await result in Transaction.updates {
+                guard let self, case .verified(let transaction) = result,
+                      self.productIDs.contains(transaction.productID) else { continue }
+                let expiry = await self.expiration()
+                await transaction.finish()
+                self.notifyListeners("entitlementChanged", data: ["expiresAt": expiry])
+            }
+        }
+    }
+
+    deinit {
+        updates?.cancel()
+    }
+
+    private func expiration() async -> Double {
+        var latest: Double = 0
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result,
+                  productIDs.contains(transaction.productID),
+                  transaction.revocationDate == nil, !transaction.isUpgraded,
+                  let expiry = transaction.expirationDate else { continue }
+            latest = max(latest, expiry.timeIntervalSince1970 * 1000)
+        }
+        return latest
+    }
+
+    @objc func products(_ call: CAPPluginCall) {
+        Task {
+            do {
+                let products = try await Product.products(for: productIDs)
+                call.resolve(["products": products.map { ["id": $0.id, "price": $0.displayPrice] }])
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+
+    @objc func entitlement(_ call: CAPPluginCall) {
+        Task { call.resolve(["expiresAt": await expiration()]) }
+    }
+
+    @objc func purchase(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), productIDs.contains(id) else {
+            call.reject("Unknown subscription.")
+            return
+        }
+        Task { @MainActor in
+            do {
+                guard let product = try await Product.products(for: [id]).first else {
+                    call.reject("Subscription is unavailable.")
+                    return
+                }
+                switch try await product.purchase() {
+                case .success(let verification):
+                    let transaction = try verification.payloadValue
+                    let expiry = await expiration()
+                    await transaction.finish()
+                    call.resolve(["expiresAt": expiry, "pending": false])
+                case .pending:
+                    call.resolve(["expiresAt": await expiration(), "pending": true])
+                case .userCancelled:
+                    call.resolve(["expiresAt": await expiration(), "pending": false])
+                @unknown default:
+                    call.reject("Unknown purchase result.")
+                }
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+
+    @objc func restore(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            do {
+                try await AppStore.sync()
+                call.resolve(["expiresAt": await expiration()])
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
     }
 }
