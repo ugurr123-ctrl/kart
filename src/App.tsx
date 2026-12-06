@@ -79,6 +79,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [detailReturnTab, setDetailReturnTab] = useState<MainTab>('home');
   const [cardDirection, setCardDirection] = useState<1 | -1>(1);
+  const lastCardChange = useRef(0);
 
   const restartDialog = useRef<HTMLDialogElement>(null);
   const cancelRestartButton = useRef<HTMLButtonElement>(null);
@@ -152,6 +153,8 @@ export default function App() {
 
   const handleResumeFromHome = () => {
     if (!homeResumeId) return;
+    setQuick(false);
+    setSample(null);
     setDeckId(homeResumeId);
     setRecentDeck(homeResumeId);
     setCardDirection(1);
@@ -178,6 +181,9 @@ export default function App() {
   };
 
   const handleDecision = (decision: 'talked' | 'skipped') => {
+    const now = performance.now();
+    if (lastCardChange.current && now - lastCardChange.current < 180) return;
+    lastCardChange.current = now;
     setCardDirection(1);
     if (showIntro) {
       setShowIntro(false);
@@ -201,6 +207,9 @@ export default function App() {
   };
 
   const handlePreviousCard = () => {
+    const now = performance.now();
+    if (lastCardChange.current && now - lastCardChange.current < 180) return;
+    lastCardChange.current = now;
     setCardDirection(-1);
     setSession((prev) => {
       if (!prev) return prev;
@@ -210,7 +219,9 @@ export default function App() {
 
   const handleExitPlay = () => {
     if(quick){handleOpenFullAfterQuick();return;}
-    setScreen('home');
+    saveGameSession(sessions[deckId], deckId);
+    saveRecentDeck(deckId);
+    setScreen('deck-detail');
   };
 
   const handleBackHomeFromSummary = () => {

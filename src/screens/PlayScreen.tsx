@@ -87,29 +87,26 @@ export function PlayScreen({
 
       {/* Center Single Question Card */}
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center px-5 py-4">
-        <div className="relative flex h-full w-full items-center justify-center">
-          <AnimatePresence mode="wait" initial={false}>
+        <div className="relative grid h-full w-full place-items-center">
+          <AnimatePresence initial={false} custom={direction}>
             <motion.article
               key={card.id}
+              custom={direction}
               data-testid="question-card"
               data-card-id={card.id}
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 0, x: direction * 24 }
-              }
+              variants={{
+                enter: (travel: number) => prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: travel * 18 },
+                leave: (travel: number) => prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: travel * -16, pointerEvents: 'none' },
+              }}
+              initial="enter"
               animate={{ opacity: 1, x: 0 }}
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 0, x: direction * -20 }
-              }
+              exit="leave"
               transition={
                 prefersReducedMotion
                   ? { duration: 0 }
                   : { duration: 0.16, ease: [0.16, 1, 0.3, 1] }
               }
-              className="relative flex h-full max-h-[380px] min-h-0 w-full max-w-[360px] flex-col rounded-[28px] border border-hairline bg-cream-card p-6"
+              className="relative col-start-1 row-start-1 flex h-full max-h-[380px] min-h-0 w-full max-w-[360px] flex-col rounded-[28px] border border-hairline bg-cream-card p-6"
               style={{ boxShadow: SOFT_CHERRY.cardShadow }}
             >
               {/* Top-right Bookmark Toggle */}

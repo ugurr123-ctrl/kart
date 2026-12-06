@@ -93,8 +93,5 @@ export function formatCardCounter(index: number, total: number = TOTAL_CARDS): s
 }
 
 export function hasResumableProgress(session: GameSession | null): session is GameSession {
-  if (!session || session.isComplete) {
-    return false;
-  }
-  return session.currentIndex > 0 || Object.keys(session.decisions).length > 0;
+  return session !== null && !session.isComplete;
 }
